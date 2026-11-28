@@ -83,11 +83,18 @@ in
   # nixpkgs' own rules are auto-assigned multiples of 100.
   # 
   # Assume fprintd is the first rule.
+  #
+  # `ignore=ignore` to match required, requisite, sufficient, optional (cf. pam.conf(5)).
+  # 
+  # greetd starts its own greeter session by calling pam_setcred() with no
+  # preceding pam_authenticate(), so a jump action taken on PAM_IGNORE also
+  # set the stack's status to PAM_IGNORE. Which probably makes greetd exit with
+  # "pam_setcred: IGNORE"
   security.pam.services.greetd = {
     rules.auth.userdata-guard-pre = {
       enable = true;
       order = config.security.pam.services.greetd.rules.auth.fprintd.order - 4;
-      control = "[success=ignore default=3]";
+      control = "[success=ignore ignore=ignore default=3]";
       modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
       args = [
         "quiet"
@@ -99,7 +106,7 @@ in
     rules.auth.userdata-unlock = {
       enable = true;
       order = config.security.pam.services.greetd.rules.auth.fprintd.order - 3;
-      control = "[success=ok default=1]";
+      control = "[success=ok ignore=ignore default=1]";
       modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
       args = [
         # "quiet"
@@ -113,7 +120,7 @@ in
     rules.auth.userdata-start-target = {
       enable = true;
       order = config.security.pam.services.greetd.rules.auth.fprintd.order - 2;
-      control = "[success=done default=die]";
+      control = "[success=done ignore=ignore default=die]";
       modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
       args = [
         "${config.systemd.package}/bin/systemctl"
@@ -125,7 +132,7 @@ in
     rules.auth.userdata-guard-post = {
       enable = true;
       order = config.security.pam.services.greetd.rules.auth.fprintd.order - 1;
-      control = "[success=die default=ignore]";
+      control = "[success=die ignore=ignore default=ignore]";
       modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
       args = [
         "quiet"
