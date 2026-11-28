@@ -380,15 +380,11 @@ in
     xdg.config.files."gtk-3.0/settings.ini".text = ''
       [Settings]
       gtk-im-module=fcitx
-      gtk-theme-name=Adwaita-dark
-      gtk-application-prefer-dark-theme=1
     '';
 
     xdg.config.files."gtk-4.0/settings.ini".text = ''
       [Settings]
       gtk-im-module=fcitx
-      gtk-theme-name=Adwaita-dark
-      gtk-application-prefer-dark-theme=1
     '';
 
     xdg.mime-apps = {

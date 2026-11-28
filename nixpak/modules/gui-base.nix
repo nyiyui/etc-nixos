@@ -67,6 +67,7 @@
         GTK_USE_PORTAL = "1";
         XDG_DATA_DIRS = lib.makeSearchPath "share" [
           pkgs.adwaita-icon-theme
+          pkgs.gnome-themes-extra
           pkgs.shared-mime-info
         ];
         XCURSOR_PATH = lib.concatStringsSep ":" [

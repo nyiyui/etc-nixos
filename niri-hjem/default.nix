@@ -10,6 +10,7 @@
   imports = [
     ./uwsm.nix
     ./set-default.nix
+    ./dark-mode.nix
   ];
 
   options.assr.desktop.niri.enable = lib.mkEnableOption "a Niri-based desktop environment";
