@@ -40,8 +40,6 @@
         ".local/share/fish"
         ".thunderbird"
         ".config/syncthing"
-        ".var/nixpak-app/org.signal.Signal"
-        ".var/nixpak-app/org.mozilla.firefox"
         ".mozilla/firefox"
       ];
     };
