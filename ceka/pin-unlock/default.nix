@@ -64,15 +64,17 @@ in
   # method of initial login.
   #
   # The authentication flow is as follows:
-  # rule               outcome        next step                         
-  # ================== ============== ==================================
-  # userdata-guard-pre   --(locked)-> go to userdata-unlock (ignore)
-  #                    --(unlocked)-> go to fprintd and friends
-  # userdata-unlock     --(success)-> done
-  #                        --(fail)-> go to userdata-guard-post (ignore)
-  #                                   ("already unlocked" becomes a fail)
-  # userdata-guard-post  --(locked)-> die
-  #                    --(unlocked)-> go to fprintd and friends (ignore)
+  # rule                   outcome        next step
+  # ====================== ============== ====================================
+  # userdata-guard-pre       --(locked)-> go to userdata-unlock (ignore)
+  #                        --(unlocked)-> go to fprintd and friends
+  # userdata-unlock         --(success)-> go to userdata-start-target (ok)
+  #                            --(fail)-> go to userdata-guard-post (ignore)
+  #                                       ("already unlocked" becomes a fail)
+  # userdata-start-target   --(success)-> done
+  #                            --(fail)-> die
+  # userdata-guard-post      --(locked)-> die
+  #                        --(unlocked)-> go to fprintd and friends (ignore)
   # fprintd and friends
   #
   # userdata-guard-post ensures that a lost race in userdata-unlock will result
@@ -84,8 +86,8 @@ in
   security.pam.services.greetd = {
     rules.auth.userdata-guard-pre = {
       enable = true;
-      order = config.security.pam.services.greetd.rules.auth.fprintd.order - 3;
-      control = "[success=ignore default=2]";
+      order = config.security.pam.services.greetd.rules.auth.fprintd.order - 4;
+      control = "[success=ignore default=3]";
       modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
       args = [
         "quiet"
@@ -96,14 +98,27 @@ in
 
     rules.auth.userdata-unlock = {
       enable = true;
-      order = config.security.pam.services.greetd.rules.auth.fprintd.order - 2;
-      control = "[success=done default=ignore]";
+      order = config.security.pam.services.greetd.rules.auth.fprintd.order - 3;
+      control = "[success=ok default=1]";
       modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
       args = [
         # "quiet"
         # "quiet_log"
         "expose_authtok"
         "${userdataUnlock}/bin/userdata-unlock"
+      ];
+    };
+
+    # Sets the userdata mounts up.
+    rules.auth.userdata-start-target = {
+      enable = true;
+      order = config.security.pam.services.greetd.rules.auth.fprintd.order - 2;
+      control = "[success=done default=die]";
+      modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
+      args = [
+        "${config.systemd.package}/bin/systemctl"
+        "start"
+        "userdata.target"
       ];
     };
 
