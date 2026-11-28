@@ -84,7 +84,10 @@ in
       gnupg
       fish
       foot
-      (mpv.override { scripts = [ mpvScripts.mpris ]; })
+      (mpv.override {
+        scripts = [ mpvScripts.mpris ];
+        youtubeSupport = false;
+      })
       unstable.yt-dlp
 
       nmap
