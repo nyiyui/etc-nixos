@@ -69,7 +69,6 @@ in
   xdg.config.files."yt-dlp/config".text = ''
     --write-subs
     --sub-langs all
-    --cookies-from-browser firefox
     --no-embed-info-json
     --embed-metadata
     --embed-thumbnail

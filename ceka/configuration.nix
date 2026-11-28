@@ -173,6 +173,10 @@
   kiyurica.hjem.enable = true;
   hjem.users.kiyurica.imports = [ ./auto-brightness.nix ];
 
+  # yt-dlp cannot autodetect the Firefox profile here
+  hjem.users.kiyurica.xdg.config.files."yt-dlp/config".text =
+    "--cookies-from-browser firefox:~/.var/nixpak-app/org.mozilla.firefox/config/mozilla/firefox";
+
   systemd.services."hjem-activate@".environment.RUST_BACKTRACE = "1";
   hjem.linkerOptions = [ "--verbose" ];
 
