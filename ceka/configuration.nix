@@ -139,6 +139,7 @@
   kiyurica.laptop.enable = true;
   assr.tailscale.enable = true;
   kiyurica.gatech-vpn.enable = true;
+  systemd.services.tailscaled-autoconnect.wantedBy = lib.mkForce [ ];
 
   environment.systemPackages = with pkgs; [
     helix
