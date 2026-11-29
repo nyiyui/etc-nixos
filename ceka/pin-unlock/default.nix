@@ -22,7 +22,10 @@ let
   userdataUnlock =
     pkgs.runCommandCC "userdata-unlock"
       {
-        nativeBuildInputs = [ pkgs.pkg-config ];
+        nativeBuildInputs = [
+          pkgs.pkg-config
+          pkgs.makeBinaryWrapper
+        ];
         buildInputs = [ pkgs.cryptsetup ];
       }
       ''
@@ -30,9 +33,13 @@ let
         $CC -O2 -Wall -Wextra -Werror \
           -DUSERDATA_DEVICE='"${userdataDevice}"' \
           -DUSERDATA_VOLUME='"${userdataVolume}"' \
-          -DTOKEN_PATH='"${config.systemd.package}/lib/cryptsetup"' \
           -o $out/bin/userdata-unlock ${./userdata-unlock.c} \
           $(pkg-config --cflags --libs libcryptsetup)
+        # nixpkgs patches cryptsetup so it can load the systemd-tpm2 plugin
+        # properly. We do the same here for the same reason (using the library
+        # not the standalone executable).
+        wrapProgram $out/bin/userdata-unlock \
+          --prefix LD_LIBRARY_PATH : ${config.systemd.package}/lib/cryptsetup
       '';
 
   # Exits 0 when the device is not open.

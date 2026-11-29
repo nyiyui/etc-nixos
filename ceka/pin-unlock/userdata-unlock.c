@@ -19,6 +19,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>
 #include <sys/prctl.h>
 #include <unistd.h>
 
@@ -30,9 +31,6 @@
 #endif
 #ifndef USERDATA_VOLUME
 #error USERDATA_VOLUME is not defined
-#endif
-#ifndef TOKEN_PATH
-#error TOKEN_PATH is not defined
 #endif
 
 char user_input[512];
@@ -94,17 +92,16 @@ int main(void) {
   if (user_input_is_pin()) {
     // PIN
     {
-      int r = crypt_token_set_external_path(TOKEN_PATH);
-      if (r < 0)
-        return 5;
-    }
-    {
       int r = crypt_activate_by_token_pin(cd, USERDATA_VOLUME, "systemd-tpm2",
                                           CRYPT_ANY_TOKEN, user_input,
                                           user_input_length, NULL,
                                           CRYPT_ACTIVATE_ALLOW_DISCARDS);
-      if (r < 0)
+      if (r < 0) {
+        fprintf(stderr,
+                "userdata-unlock: exit 6: crypt_activate_by_token_pin: %s (%d)\n",
+                strerror(-r), r);
         return 6;
+      }
     }
   } else {
     // passphrase
