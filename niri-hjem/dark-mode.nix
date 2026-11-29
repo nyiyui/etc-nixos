@@ -23,21 +23,8 @@
       "gnome"
     ];
 
-    systemd.user.services.darkman = {
-      description = "dark/light mode transitions at sunset and sunrise";
-      partOf = [ "graphical-session.target" ];
-      after = [ "graphical-session.target" ];
-      serviceConfig = {
-        Type = "dbus";
-        BusName = "nl.whynothugo.darkman";
-        ExecStart = "${pkgs.darkman}/bin/darkman run";
-        Restart = "on-failure";
-        RestartSec = 3;
-        TimeoutStopSec = 15;
-        Slice = "background.slice";
-      };
-      wantedBy = [ "graphical-session.target" ];
-    };
+    # Extend retry delay in case GeoClue takes some time to start.
+    systemd.user.services.darkman.serviceConfig.RestartSec = 3;
 
     hjem.users.kiyurica = {
       xdg.config.files."darkman/config.yaml".text = ''
