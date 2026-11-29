@@ -152,9 +152,6 @@
   ];
 
   users.users.kiyurica.extraGroups = [ "kvm" ];
-  users.users.kiyurica.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN7r/Y1QuD7nxbnGi7RcAezePMqNDgiqgUVrSXAIrT3a"
-  ];
 
   assr.power-logger.enable = true;
   assr.ssh-agent = {
