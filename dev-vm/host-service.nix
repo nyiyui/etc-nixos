@@ -146,6 +146,30 @@ in
 {
   environment.systemPackages = [ vcpuScript ];
 
+  systemd.services.dev-vm-cleanup = {
+    description = "Cleanup dev-vms for deleted /tmp workspaces";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "systemd-tmpfiles-setup.service" ];
+    unitConfig.ConditionPathExists = "/var/lib/dev-vm";
+    serviceConfig.Type = "oneshot";
+    script = ''
+      shopt -s nullglob
+      for VM_DIR in /var/lib/dev-vm/*; do
+        [ -f "$VM_DIR/workspace-path" ] || continue
+        WORKSPACE=$(cat "$VM_DIR/workspace-path")
+        case "$WORKSPACE" in
+          /tmp/*) ;;
+          *) continue ;;
+        esac
+        [ ! -e "$WORKSPACE" ] || continue
+
+        SIZE=$(du -sh "$VM_DIR" | cut -f1)
+        echo "Removing $VM_DIR ($WORKSPACE, $SIZE)"
+        rm -rf "$VM_DIR"
+      done
+    '';
+  };
+
   systemd.services."dev-vm@" = {
     description = "Dev VM for %i";
     after = [ "network.target" ];
