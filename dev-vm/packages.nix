@@ -1,6 +1,6 @@
 { pkgs, ... }:
 
-{
+rec {
   dev-vm-list = pkgs.writeShellApplication {
     name = "dev-vm-list";
     runtimeInputs = with pkgs; [
@@ -157,6 +157,20 @@
 
       echo "Connecting$(if $WAYPIPE; then echo " (waypipe)"; fi) to $IP..." >&2
       ssh_connect "$IP"
+    '';
+  };
+
+  dev-vm-new-tmp = pkgs.writeShellApplication {
+    name = "dev-vm-new-tmp";
+    runtimeInputs = [
+      pkgs.coreutils
+      dev-vm-enter
+    ];
+    text = ''
+      WORKSPACE=$(mktemp -d)
+      cd "$WORKSPACE"
+      # --no-recursive-existing bc we don't want to enter /tmp itself
+      exec dev-vm-enter --no-recursive-existing "$WORKSPACE"
     '';
   };
 }
