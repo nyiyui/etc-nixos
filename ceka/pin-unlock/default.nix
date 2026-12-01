@@ -74,22 +74,22 @@ in
   # rule                   outcome        next step
   # ====================== ============== ====================================
   # userdata-guard-pre       --(locked)-> go to userdata-unlock (ignore)
-  #                        --(unlocked)-> go to fprintd and friends
+  #                        --(unlocked)-> go to the login substack
   # userdata-unlock         --(success)-> go to userdata-start-target (ok)
   #                            --(fail)-> go to userdata-guard-post (ignore)
   #                                       ("already unlocked" becomes a fail)
   # userdata-start-target   --(success)-> done
   #                            --(fail)-> die
   # userdata-guard-post      --(locked)-> die
-  #                        --(unlocked)-> go to fprintd and friends (ignore)
-  # fprintd and friends
+  #                        --(unlocked)-> go to the login substack (ignore)
+  # login substack
   #
   # userdata-guard-post ensures that a lost race in userdata-unlock will result
-  # in the normal fprintd and friends authentication rules applying.
+  # in the normal login substack authentication rules applying.
   #
   # nixpkgs' own rules are auto-assigned multiples of 100.
   # 
-  # Assume fprintd is the first rule.
+  # Assume the login substack is the first rule.
   #
   # `ignore=ignore` to match required, requisite, sufficient, optional (cf. pam.conf(5)).
   # 
@@ -100,7 +100,7 @@ in
   security.pam.services.greetd = {
     rules.auth.userdata-guard-pre = {
       enable = true;
-      order = config.security.pam.services.greetd.rules.auth.fprintd.order - 4;
+      order = config.security.pam.services.greetd.rules.auth.login.order - 4;
       control = "[success=ignore ignore=ignore default=3]";
       modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
       args = [
@@ -112,7 +112,7 @@ in
 
     rules.auth.userdata-unlock = {
       enable = true;
-      order = config.security.pam.services.greetd.rules.auth.fprintd.order - 3;
+      order = config.security.pam.services.greetd.rules.auth.login.order - 3;
       control = "[success=ok ignore=ignore default=1]";
       modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
       args = [
@@ -126,7 +126,7 @@ in
     # Sets the userdata mounts up.
     rules.auth.userdata-start-target = {
       enable = true;
-      order = config.security.pam.services.greetd.rules.auth.fprintd.order - 2;
+      order = config.security.pam.services.greetd.rules.auth.login.order - 2;
       control = "[success=done ignore=ignore default=die]";
       modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
       args = [
@@ -138,7 +138,7 @@ in
 
     rules.auth.userdata-guard-post = {
       enable = true;
-      order = config.security.pam.services.greetd.rules.auth.fprintd.order - 1;
+      order = config.security.pam.services.greetd.rules.auth.login.order - 1;
       control = "[success=die ignore=ignore default=ignore]";
       modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
       args = [

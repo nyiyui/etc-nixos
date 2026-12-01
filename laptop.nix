@@ -10,6 +10,11 @@
     description = "Built-in display name";
     default = "eDP-1";
   };
+  options.assr.laptop.fingerprintBlockedByLid = lib.mkOption {
+    description = "Skip fprint when the lid is closed.";
+    type = lib.types.bool;
+    default = config.kiyurica.laptop.enable;
+  };
   config =
     let
       builtinDisplay = config.kiyurica.laptop.builtinDisplay;
