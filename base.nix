@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 {
   imports = [ ./all-modules.nix ];
 
@@ -16,6 +21,10 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ8YtgEk7+PgyVSdOMsmJ5ale6iWdixMg0ZG1NJ+CVOV rqv"
     ];
     homeMode = "700";
+  };
+
+  security.wrappers = lib.mkIf config.security.polkit.enable {
+    pkexec.setuid = lib.mkForce false;
   };
 
   nix.settings.trusted-users = [ "kiyurica" ];
