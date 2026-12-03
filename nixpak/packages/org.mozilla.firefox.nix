@@ -34,9 +34,6 @@ let
 
         bubblewrap = {
           dieWithParent = true;
-          bind.rw = [
-            (sloth.concat' sloth.homeDir "/.mozilla") # TODO: figure out how to put this under .var/nixpak-app
-          ];
           bind.ro = [
             [
               "${pkgs.firefox}/lib/firefox"

@@ -85,14 +85,6 @@ in
                       ]
                       ++ userdataMountOptions;
                     };
-                    "/home/kiyurica/.mozilla" = {
-                      mountpoint = "/home/kiyurica/.mozilla";
-                      mountOptions = [
-                        "compress=zstd"
-                        "noatime"
-                      ]
-                      ++ userdataMountOptions;
-                    };
                   };
                 };
               };

@@ -40,7 +40,6 @@
         ".local/share/fish"
         ".thunderbird"
         ".config/syncthing"
-        ".mozilla/firefox"
       ];
     };
   };

@@ -34,7 +34,6 @@
         ".local/share/fish"
         ".var/nixpak-app/io.github.alainm23.planify"
         ".var/nixpak-app/org.mozilla.firefox"
-        ".mozilla/firefox"
         ".var/nixpak-app/org.mozilla.Thunderbird"
         ".thunderbird"
         ".var/nixpak-app/org.signal.Signal"
