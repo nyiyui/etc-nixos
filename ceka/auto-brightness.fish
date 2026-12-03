@@ -21,8 +21,8 @@
 # Both lists must be the same length and CAL_RAW must be ascending.
 # Readings between two points are interpolated linearly; readings outside the
 # table clamp to the first/last percentage.
-set -g CAL_RAW 3 10 190 452 3355
-set -g CAL_PCT 5 10 10 22 100
+set -g CAL_RAW 0 3 10 190 452 3355
+set -g CAL_PCT 1 5 10 10 22 100
 
 # === Tunables ================================================================
 # INTERVAL and SMOOTHING are coupled: the EMA weights samples, not seconds, so
