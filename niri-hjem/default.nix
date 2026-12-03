@@ -98,7 +98,7 @@
         unitConfig = {
           OnSuccess = [ "unlock.target" ];
           PartOf = [ "lock.target" ];
-          After = [ "lock.target" ];
+          Before = [ "lock.target" ];
         };
         serviceConfig = {
           Type = "forking";
