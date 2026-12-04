@@ -34,6 +34,7 @@
     ../nixpak/packages/org.signal.Signal.nix
     ../gatech-vpn.nix
     ../eduroam.nix
+    ../evolution.nix
   ];
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
