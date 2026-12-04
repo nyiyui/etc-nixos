@@ -7,6 +7,7 @@
 let
   claudeSettings = pkgs.writeText "claude-settings.json" (
     builtins.toJSON {
+      enableArtifact = false;
       hooks = {
         Stop = [
           {
