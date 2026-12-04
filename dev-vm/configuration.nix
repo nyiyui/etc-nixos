@@ -127,6 +127,8 @@ in
   # virtio-blk must be available before filesystems are mounted.
   boot.initrd.availableKernelModules = [ "virtio_blk" ];
 
+  boot.kernelModules = [ "vhci_hcd" ];
+
   # The state volume is a freshly-formatted ext4 whose root is owned by root.
   # tmpfiles runs after all mounts and fixes ownership on every boot.
   systemd.tmpfiles.rules = [
@@ -255,12 +257,23 @@ in
     uid = 1000;
     isNormalUser = true;
     group = "kiyurica";
-    extraGroups = [ "wheel" ];
+    extraGroups = [
+      "wheel"
+      "dialout"
+    ];
     shell = pkgs.fish;
     home = "/var/home/kiyurica";
   };
 
-  security.sudo.wheelNeedsPassword = false;
+  security.sudo.enable = false;
+  security.polkit.enable = true;
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+      }
+    });
+  '';
   programs.fish.enable = true;
   programs.fish.interactiveShellInit = builtins.readFile ../hjem/profile.fish;
   programs.direnv = {
@@ -284,7 +297,7 @@ in
     # so that attaching extra shells does not trigger an early shutdown.
     if not set -q SSH_TTY
       function _poweroff_on_exit --on-event fish_exit
-        sudo poweroff
+        run0 poweroff
       end
     end
   '';
@@ -411,6 +424,10 @@ in
     htop
     waypipe
     eza
+
+    config.boot.kernelPackages.usbip
+    picocom
+    usbutils
 
     claude-code
     github-copilot-cli

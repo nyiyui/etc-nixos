@@ -5,6 +5,7 @@
     ./host-network.nix
     ./host-notify.nix
     ./host-service.nix
+    ./host-usb.nix
   ];
 
   environment.systemPackages = [
