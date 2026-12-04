@@ -17,6 +17,7 @@
       "wake_on_lan"
       "remote_calendar"
       "mqtt"
+      "nest"
     ];
     extraPackages = p: with p; [ airgradient ];
     config = {
