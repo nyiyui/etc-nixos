@@ -36,6 +36,7 @@
     picocom
     adwaita-icon-theme
     waypipe
+    seahorse
   ];
 
   programs.dconf.enable = true;

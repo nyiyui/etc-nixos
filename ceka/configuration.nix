@@ -173,6 +173,12 @@
   # Expose repart.d for bootstrapping the repart-managed partitions (i.e., root, root-verity, ephemeral-sysroot) on a live system.
   system.build.repart = config.environment.etc."repart.d".source;
 
+  # for gnome-keyring
+  systemd.user.tmpfiles.users.kiyurica.rules = [
+    "d %h/.var/keyrings 0700 - - -"
+    "L+ %h/.local/share/keyrings - - - - %h/.var/keyrings"
+  ];
+
   kiyurica.hjem.enable = true;
   hjem.users.kiyurica.imports = [ ./auto-brightness.nix ];
 
