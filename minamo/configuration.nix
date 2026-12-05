@@ -19,7 +19,6 @@
     ../agenix-modules.nix
     ../syncthing.nix
     ../virt.nix
-    ../aiden.nix
   ];
 
   boot.initrd.systemd.enable = true;
@@ -84,11 +83,6 @@
       addresses = true;
       workstation = true;
     };
-  };
-
-  kiyurica.networks.aiden = {
-    enable = true;
-    address = "192.168.2.100/32";
   };
 
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
