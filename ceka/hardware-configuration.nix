@@ -18,6 +18,7 @@
     "xhci_pci"
     "thunderbolt"
     "nvme"
+    "xe"
     "usb_storage"
     "sd_mod"
     # ↓ copied from used modules (535feabcd5e9b8498f80e91e679ea3ad0399e5ba)
@@ -51,6 +52,7 @@
   hardware.intelgpu = {
     driver = "xe";
     vaapiDriver = "intel-media-driver";
+    loadInInitrd = false;
   };
   environment.sessionVariables.LIBVA_DRIVER_NAME = "iHD";
   # TODO: check w/ vainfo or LIBVA_DRIVER_NAME=iHD vainfo

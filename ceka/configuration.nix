@@ -112,6 +112,10 @@
   kiyurica.greeter.gtkgreet = {
     enable = true;
   };
+  systemd.services.greetd = {
+    unitConfig.After = lib.mkForce [ "getty@tty1.service" ]; # don't wait for network.target (NM is slow)
+    serviceConfig.Type = lib.mkForce "simple";
+  };
 
   # === Timezones
   services.automatic-timezoned.enable = true;
