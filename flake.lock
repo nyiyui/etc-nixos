@@ -29,11 +29,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796265794,
-        "narHash": "sha256-1izaYumaC+HwM8AT27FNryXSLg9NikAS09co4JPcdT8=",
+        "lastModified": 1796506226,
+        "narHash": "sha256-K6bwP5eo5ND2LgQnLE+mLAgYpfevfCqfkDMX6d7Wlxk=",
         "owner": "nyiyui",
         "repo": "assr",
-        "rev": "a99edfeeda60d406814fe29d3bda639a9a7d21cc",
+        "rev": "29c86198be83c1ea4f438d8f9e4d5c9fcc9dc312",
         "type": "github"
       },
       "original": {
