@@ -35,6 +35,13 @@ in
 {
   imports = [ ./nixpak/packages/org.gnome.Evolution.nix ];
 
+  programs.dconf.profiles.user.databases = [
+    {
+      settings."org/gnome/evolution/mail".prompt-check-if-default-mailer = false;
+      locks = [ "/org/gnome/evolution/mail/prompt-check-if-default-mailer" ];
+    }
+  ];
+
   services.gnome.evolution-data-server.enable = true;
   services.gnome.evolution-data-server.plugins = [
     pkgs.evolution
