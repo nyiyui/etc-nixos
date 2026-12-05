@@ -13,7 +13,6 @@
     ./home-assistant.nix
     ./mosquitto.nix
     ../base.nix
-    ../agenix-modules.nix
     ../autoUpgrade-git.nix
     ./2026eye.nix
   ];
@@ -70,7 +69,7 @@
 
   services.resolved.enable = true;
 
-  kiyurica.tailscale.enable = true;
+  assr.tailscale.enable = true;
 
   # Tailscale Exit Node configuration and optimizations
   # Resolved warnings from `tailscale up --advertise-exit-node`:

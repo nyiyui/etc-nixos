@@ -122,7 +122,6 @@
         };
         modules = [
           ./currant/configuration.nix
-          agenix.nixosModules.default
         ];
       };
       nixosConfigurations.dev-vm = nixpkgs.lib.nixosSystem rec {
