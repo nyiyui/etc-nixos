@@ -45,7 +45,10 @@ let
           "org.gnome.evolution.dataserver.Calendar8" = "own";
           "org.gnome.evolution.dataserver.AddressBook10" = "own";
           "org.gnome.evolution.dataserver.UserPrompter0" = "own";
+          "org.freedesktop.NetworkManager" = "talk";
         };
+
+        dbus.args = [ "--log" ];
 
         pasta.enable = true;
 
