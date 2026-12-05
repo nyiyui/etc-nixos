@@ -23,7 +23,7 @@
         CPUWeight = 20; # no CPUQuota: DERP-relayed traffic runs through this process
       };
     };
-    systemd.services.tailscaled-autoconnect.wantedBy = lib.mkForce [ ];
+    systemd.services.tailscaled-autoconnect.wantedBy = lib.mkForce [ "tailscaled.service" ];
     # TODO: remove once 72c5bfd80ef45f7a6596bb677cd884785a5fabb2 is in?
     # Defaults to multi-user.target. We may not always be connected to the
     # Internet and therefore the tailnet and so boot should not wait on such
