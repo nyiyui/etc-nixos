@@ -19,5 +19,12 @@
     '';
   };
 
+  systemd.services.tailscale-wait-online.serviceConfig.TimeoutStartSec = "infinity";
+
+  systemd.services.dante = {
+    after = [ "tailscale-online.target" ];
+    requires = [ "tailscale-online.target" ];
+  };
+
   networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ 1080 ];
 }
