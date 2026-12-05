@@ -143,6 +143,9 @@
   assr.tailscale.enable = true;
   kiyurica.gatech-vpn.enable = true;
 
+  networking.networkmanager.settings.keyfile.path = "/var/lib/NetworkManager/system-connections";
+  systemd.tmpfiles.rules = [ "d /var/lib/NetworkManager/system-connections 0700 root root -" ];
+
   environment.systemPackages = with pkgs; [
     helix
     intel-gpu-tools
