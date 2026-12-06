@@ -58,10 +58,14 @@
   # === Early Boot
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.timeout = 0; # press space at POST and hold to select boot entry
+  boot.loader.timeout = 5;
   boot.kernelParams = [
     "systemd.machine_id=74c0a26c197628be7f2ad4906aeba03a"
+    "systemd.log_level=debug"
+    "systemd.log_target=console"
   ];
+  boot.consoleLogLevel = 7;
+  boot.initrd.systemd.emergencyAccess = true;
 
   users.users.kiyurica = {
     initialHashedPassword = "$6$06vlZ9HBdM/5kbi.$5AN3KD/nmSzcHZO0iu5tMvS4S1xxggYZJhXt.N789GQsdBDRTkzazGYIHei3d9PLepbKXOqHsgwQw4Ha.RY42.";
