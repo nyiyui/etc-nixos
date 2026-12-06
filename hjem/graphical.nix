@@ -231,7 +231,7 @@ in
           };
           "wireplumber" = {
             format = "{volume}";
-            on-click = "pwvucontrol";
+            on-click = "pavucontrol";
           };
           "mpris" = {
             format = "{status_icon}{player_icon}{dynamic}";
