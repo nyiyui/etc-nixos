@@ -30,7 +30,6 @@
     ../nixpak/packages/org.keepassxc.KeePassXC.nix
     ../nixpak/packages/org.mozilla.firefox.nix
     ../nixpak/packages/org.mozilla.Thunderbird.nix
-    ../nixpak/packages/io.github.alainm23.planify.nix
     ../nixpak/packages/org.signal.Signal.nix
     ../gatech-vpn.nix
     ../eduroam.nix

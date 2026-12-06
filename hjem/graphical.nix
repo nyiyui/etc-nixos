@@ -367,8 +367,6 @@ in
       "/run/current-system/sw/share/applications/signal.desktop";
     files.".config/autostart/thunderbird.desktop".source =
       "/run/current-system/sw/share/applications/thunderbird.desktop";
-    files.".config/autostart/io.github.alainm23.planify.desktop".source =
-      "/run/current-system/sw/share/applications/io.github.alainm23.planify.desktop";
     files.".config/autostart/debug-autostart-env.desktop".source =
       "${debugEnvDesktop}/share/applications/debug-autostart-env.desktop";
 

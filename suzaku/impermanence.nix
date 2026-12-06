@@ -32,7 +32,6 @@
           mode = "0700";
         }
         ".local/share/fish"
-        ".var/nixpak-app/io.github.alainm23.planify"
         ".var/nixpak-app/org.mozilla.firefox"
         ".var/nixpak-app/org.mozilla.Thunderbird"
         ".thunderbird"
