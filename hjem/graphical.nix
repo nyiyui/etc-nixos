@@ -367,6 +367,8 @@ in
       "/run/current-system/sw/share/applications/signal.desktop";
     files.".config/autostart/thunderbird.desktop".source =
       "/run/current-system/sw/share/applications/thunderbird.desktop";
+    files.".config/autostart/org.gnome.Evolution.desktop".source =
+      "/run/current-system/sw/share/applications/org.gnome.Evolution.desktop";
     files.".config/autostart/debug-autostart-env.desktop".source =
       "${debugEnvDesktop}/share/applications/debug-autostart-env.desktop";
 
