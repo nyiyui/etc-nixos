@@ -5,6 +5,7 @@
   pkgs,
   assr,
   hjem,
+  nextEventSandbox,
   ...
 }:
 
@@ -31,6 +32,7 @@
     ../nixpak/packages/org.mozilla.firefox.nix
     ../nixpak/packages/org.mozilla.Thunderbird.nix
     ../nixpak/packages/org.signal.Signal.nix
+    ../nixpak/packages/evolution-next-event.nix
     ../gatech-vpn.nix
     ../eduroam.nix
     ../evolution.nix
@@ -187,6 +189,8 @@
 
   kiyurica.hjem.enable = true;
   hjem.users.kiyurica.imports = [ ./auto-brightness.nix ];
+
+  hjem.users.kiyurica.kiyurica.nextEventCommand = "${nextEventSandbox}/bin/evolution-next-event";
 
   # yt-dlp cannot autodetect the Firefox profile here
   hjem.users.kiyurica.xdg.config.files."yt-dlp/config".text =

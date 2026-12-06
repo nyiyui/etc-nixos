@@ -72,6 +72,14 @@ in
       default = null;
       description = "waybar: path to ICS URL for the next event module";
     };
+  options.kiyurica.nextEventCommand =
+    with lib;
+    with types;
+    mkOption {
+      type = nullOr str;
+      default = null;
+      description = "waybar: command emitting next event JSON, overriding icsUrlPath";
+    };
   options.kiyurica.waybarPosition =
     with lib;
     with types;
@@ -119,6 +127,21 @@ in
         let
           isVertical = cfg.waybarPosition == "left" || cfg.waybarPosition == "right";
           rotationAngle = if isVertical then 270 else 0;
+          nextEventCommand =
+            if cfg.nextEventCommand != null then
+              cfg.nextEventCommand
+            else if cfg.icsUrlPath != null then
+              "${
+                pkgs.python3.withPackages (
+                  ps: with ps; [
+                    requests
+                    icalendar
+                    recurring-ical-events
+                  ]
+                )
+              }/bin/python ${./ics_next_event.py} '${cfg.icsUrlPath}'"
+            else
+              null;
           genServiceStatus =
             {
               serviceName,
@@ -174,7 +197,7 @@ in
           height = if !isVertical then 20 else null;
           width = if isVertical then 20 else null;
           modules-right =
-            (if cfg.icsUrlPath != null then [ "custom/next-event" ] else [ ])
+            (if nextEventCommand != null then [ "custom/next-event" ] else [ ])
             ++ [
               "tray"
               "network"
@@ -251,17 +274,9 @@ in
           };
 
           "custom/next-event" =
-            if cfg.icsUrlPath != null then
+            if nextEventCommand != null then
               {
-                exec = "${
-                  pkgs.python3.withPackages (
-                    ps: with ps; [
-                      requests
-                      icalendar
-                      recurring-ical-events
-                    ]
-                  )
-                }/bin/python ${./ics_next_event.py} '${cfg.icsUrlPath}'";
+                exec = nextEventCommand;
                 return-type = "json";
                 interval = 60;
                 rotate = rotationAngle;
