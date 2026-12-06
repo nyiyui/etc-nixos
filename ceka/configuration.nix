@@ -67,6 +67,25 @@
   boot.consoleLogLevel = 7;
   boot.initrd.systemd.emergencyAccess = true;
 
+  boot.initrd.availableKernelModules = [
+    "hid"
+    "hid_generic"
+    "usbhid"
+    "xhci_hcd"
+  ];
+
+  boot.initrd.systemd.services.dump-journal = {
+    wantedBy = [ "emergency.target" ];
+    unitConfig.DefaultDependencies = false;
+    serviceConfig.Type = "oneshot";
+    script = ''
+      mkdir -p /esp
+      mount -t vfat /dev/disk/by-partlabel/disk-main-ESP /esp
+      journalctl -b --no-pager > /esp/initrd-fail.log
+      umount /esp
+    '';
+  };
+
   users.users.kiyurica = {
     initialHashedPassword = "$6$06vlZ9HBdM/5kbi.$5AN3KD/nmSzcHZO0iu5tMvS4S1xxggYZJhXt.N789GQsdBDRTkzazGYIHei3d9PLepbKXOqHsgwQw4Ha.RY42.";
     # TODO: TPM-backed password hash, and rotate password
