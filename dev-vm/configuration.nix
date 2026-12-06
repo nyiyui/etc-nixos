@@ -442,11 +442,11 @@ in
 
   boot.kernelParams = [ "systemd.show_status=true" ];
 
-  services.journald.extraConfig = ''
-    ForwardToConsole=yes
-    TTYPath=/dev/ttyS0
-    MaxLevelConsole=debug
-  '';
+  services.journald.settings.Journal = {
+    ForwardToConsole = "yes";
+    TTYPath = "/dev/ttyS0";
+    MaxLevelConsole = "debug";
+  };
 
   # There is no need to keep dev-vms running without a shell. Turn them off to
   # save system resources. If a headless one is required for some reason,

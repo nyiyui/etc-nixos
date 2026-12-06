@@ -20,16 +20,13 @@
     ../virt.nix
   ];
 
-  boot.initrd.systemd.enable = true;
-
   boot.initrd.availableKernelModules = [
     "nvme"
   ];
   boot.initrd.supportedFilesystems = [ "btrfs" ];
   boot.initrd.kernelModules = [ ];
-  boot.kernelModules = [ "r8168" ];
-  boot.extraModulePackages = [ config.boot.kernelPackages.r8168 ];
-  boot.blacklistedKernelModules = [ "r8169" ];
+  boot.kernelModules = [ "r8169" ];
+  boot.extraModulePackages = [ ];
 
   users.users.kiyurica = {
     hashedPassword = "$y$j9T$lNSNPobnQX.GuwkdK4m.g0$/ivj88dtnxodfbZ1gmjn6AkabMh32qzsYjHr5i7jjD/";
