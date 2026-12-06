@@ -153,6 +153,7 @@
 
   environment.systemPackages = with pkgs; [
     helix
+    iperf
     intel-gpu-tools
     libva-utils # vainfo
     powertop
