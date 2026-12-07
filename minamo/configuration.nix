@@ -28,6 +28,8 @@
   boot.kernelModules = [ "r8169" ];
   boot.extraModulePackages = [ ];
 
+  hardware.enableRedistributableFirmware = true;
+
   users.users.kiyurica = {
     hashedPassword = "$y$j9T$lNSNPobnQX.GuwkdK4m.g0$/ivj88dtnxodfbZ1gmjn6AkabMh32qzsYjHr5i7jjD/";
   };
