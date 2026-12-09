@@ -60,9 +60,10 @@ rec {
             WORKSPACE="$CANDIDATE"
             break
           fi
-          if [ "$CANDIDATE" = "/" ]; then
-            break
-          fi
+          case "$CANDIDATE" in
+            /home/kiyurica/inaba/*/*/*) ;;
+            /home/kiyurica/inaba|/home/kiyurica/inaba/*|/) break ;;
+          esac
           CANDIDATE=$(dirname "$CANDIDATE")
         done
       fi
