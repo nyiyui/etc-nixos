@@ -58,33 +58,10 @@
   # === Early Boot
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.timeout = 5;
+  boot.loader.timeout = 0; # press space at POST and hold to select boot entry
   boot.kernelParams = [
     "systemd.machine_id=74c0a26c197628be7f2ad4906aeba03a"
-    "systemd.log_level=debug"
-    "systemd.log_target=console"
   ];
-  boot.consoleLogLevel = 7;
-  boot.initrd.systemd.emergencyAccess = true;
-
-  boot.initrd.availableKernelModules = [
-    "hid"
-    "hid_generic"
-    "usbhid"
-    "xhci_hcd"
-  ];
-
-  boot.initrd.systemd.services.dump-journal = {
-    wantedBy = [ "emergency.target" ];
-    unitConfig.DefaultDependencies = false;
-    serviceConfig.Type = "oneshot";
-    script = ''
-      mkdir -p /esp
-      mount -t vfat /dev/disk/by-partlabel/disk-main-ESP /esp
-      journalctl -b --no-pager > /esp/initrd-fail.log
-      umount /esp
-    '';
-  };
 
   users.users.kiyurica = {
     initialHashedPassword = "$6$06vlZ9HBdM/5kbi.$5AN3KD/nmSzcHZO0iu5tMvS4S1xxggYZJhXt.N789GQsdBDRTkzazGYIHei3d9PLepbKXOqHsgwQw4Ha.RY42.";
