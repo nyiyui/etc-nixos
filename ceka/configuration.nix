@@ -160,13 +160,7 @@
     yubikey-manager
     yubikey-personalization
     chromium
-    (python3.withPackages (p: [
-      p.openvino-genai
-      p.huggingface-hub
-    ]))
   ];
-
-  hardware.cpu.intel.npu.enable = true;
 
   users.users.kiyurica.extraGroups = [ "kvm" ];
 
