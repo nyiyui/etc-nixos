@@ -1,3 +1,4 @@
+import base64
 import email
 import fcntl
 import html
@@ -22,15 +23,11 @@ DEVICE = "NPU"
 DATA = os.path.join(os.environ["XDG_DATA_HOME"], "mail-expiry")
 CACHE = os.path.join(os.environ["XDG_CACHE_HOME"], "mail-expiry")
 DATES = os.path.join(DATA, "dates.txt")
+PREVIEW = 600
 
-HELP = """# One line per inbox message: STATUS DATE ACCOUNT UID SUBJECT
-# Change STATUS (and DATE if it is wrong) to confirm:
-# ? = proposed by the model, nothing happens yet
-# y = confirmed: archived on the first daily run after DATE
-# n = never archive
-# a = archived (or no longer in the inbox)
-# DATE is - when there is none.
-
+HELP = """# STATUS DATE ACCOUNT UID [PREVIEW]  (PREVIEW is base64: From, Subject, start of the body)
+# ? = proposed, decide with mail-expiry-pick.fish
+# y = archive once DATE has passed and the message is read, n = never archive, a = archived
 """
 
 
@@ -57,10 +54,14 @@ def write_lines(lines):
 
 
 def parse(line):
-    if line.startswith("#") or not line.strip():
+    fields = line.split(" ")
+    if line.startswith("#") or len(fields) < 4:
         return None
-    status, day, account, uid, *_ = line.split(" ", 4) + [""]
-    return status, day, account, uid
+    return fields
+
+
+def clean(text):
+    return re.sub(r"\s+", " ", str(text or "")).strip()
 
 
 class Session(Camel.Session):
@@ -98,7 +99,7 @@ failures = []
 modules = []
 
 
-def accounts(only=None):
+def accounts():
     os.makedirs(DATA, exist_ok=True)
     modules.append(
         EDataServer.Module.load_file(
@@ -117,7 +118,7 @@ def accounts(only=None):
         uid = source.get_uid()
         account = source.get_extension(EDataServer.SOURCE_EXTENSION_MAIL_ACCOUNT)
         backend = account.get_backend_name()
-        if uid in ("local", "vfolder") or backend in (None, "none") or (only is not None and uid not in only):
+        if uid in ("local", "vfolder") or backend in (None, "none"):
             continue
         try:
             store = session.add_service(uid, backend, Camel.ProviderType.STORE)
@@ -147,17 +148,32 @@ def archive_folder(source, account, store):
     return store.get_folder_sync(unquote(match[2]), Camel.StoreGetFolderFlags(0), None)
 
 
+def body_lines(msg):
+    part = msg.get_body(preferencelist=("plain", "html"))
+    if part is None:
+        return ""
+    body = part.get_content()
+    if part.get_content_type() == "text/html":
+        body = re.sub(r"(?s)<(script|style).*?</\1>", " ", body)
+        body = re.sub(r"(?i)<br\s*/?>|</(p|div|li|tr|h[1-6])>", "\n", body)
+        body = html.unescape(re.sub(r"<[^>]+>", " ", body))
+    lines = [re.sub(r"[ \t]+", " ", line).strip() for line in body.splitlines()]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
+def body_text(msg):
+    # 6000 chars is ~1500-3000 tokens, well under the NPU's 4096-token MAX_PROMPT_LEN with the system prompt.
+    return clean(body_lines(msg))[:6000]
+
+
+def preview(msg):
+    text = f"From: {clean(msg['From'])}\nSubject: {clean(msg['Subject'])}\n\n{body_lines(msg)[:PREVIEW]}"
+    return base64.b64encode(text.encode()).decode()
+
+
 def message_text(msg):
     headers = "\n".join(f"{h}: {msg[h]}" for h in ("From", "To", "Cc", "Subject", "Date", "List-Id") if msg[h])
-    part = msg.get_body(preferencelist=("plain", "html"))
-    body = ""
-    if part is not None:
-        body = part.get_content()
-        if part.get_content_type() == "text/html":
-            body = html.unescape(re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " ", body))
-    # 6000 chars is ~1500-3000 tokens, well under the NPU's 4096-token MAX_PROMPT_LEN with the system prompt.
-    body = re.sub(r"\s+", " ", body).strip()[:6000]
-    return f"{headers}\n\n{body}"
+    return f"{headers}\n\n{body_text(msg)}"
 
 
 def system_prompt(sent):
@@ -192,7 +208,7 @@ def propose(pipe, msg):
     history.append({"role": "user", "content": message_text(msg)})
     raw = str(pipe.generate(history, gen))
     answer = raw.rpartition("</think>")[2]
-    subject = re.sub(r"\s+", " ", str(msg["Subject"] or "")).strip()
+    subject = clean(msg["Subject"])
     print(f"{subject!r} sent {sent}: model said {answer.strip()!r}", file=sys.stderr)
     match = re.search(r"\d{4}-\d{2}-\d{2}", answer)
     try:
@@ -203,7 +219,7 @@ def propose(pipe, msg):
 
 def classify():
     with locked():
-        seen = {(p[2], p[3]) for p in map(parse, read_lines()) if p}
+        pending = {(p[2], p[3]) for p in map(parse, read_lines()) if p}
     pipe = None
     done = 0
     for source, _, store in accounts():
@@ -211,7 +227,7 @@ def classify():
         inbox = store.get_inbox_folder_sync(None)
         inbox.refresh_info_sync(None)
         _, all_uids = inbox.search_sync("(match-all #t)", None)
-        uids = [u for u in all_uids if (account_uid, u) not in seen]
+        uids = [u for u in all_uids if (account_uid, u) not in pending]
         print(f"{account_uid}: {len(uids)} of {len(all_uids)} inbox messages are new", file=sys.stderr)
         uids.sort(key=lambda u: inbox.get_message_info(u).get_date_received(), reverse=True)
         for uid in uids:
@@ -229,8 +245,11 @@ def classify():
                     config["MAX_PROMPT_LEN"] = 4096
                 pipe = ov_genai.LLMPipeline(MODEL, DEVICE, **config)
             proposed = propose(pipe, msg)
-            subject = re.sub(r"\s+", " ", str(msg["Subject"] or "")).strip()
-            line = f"{'?' if proposed else 'n'} {proposed or '-'} {account_uid} {uid} {subject}"
+            if proposed:
+                fields = ["?", str(proposed), account_uid, uid, preview(msg)]
+            else:
+                fields = ["n", "-", account_uid, uid]
+            line = " ".join(fields)
             print(line)
             with locked():
                 write_lines(read_lines() + [line])
@@ -240,32 +259,36 @@ def classify():
 def archive():
     today = date.today()
     with locked():
-        due = {}
+        decided = {}
         for p in map(parse, read_lines()):
-            if p and p[0] == "y" and p[1] != "-" and date.fromisoformat(p[1]) < today:
-                due.setdefault(p[2], []).append(p[3])
-    if not due:
-        return
-    gone = set()
-    for source, account, store in accounts(only=due):
+            if p and p[0] == "y":
+                decided.setdefault(p[2], {})[p[3]] = date.fromisoformat(p[1])
+    archived = set()
+    for source, account, store in accounts():
         account_uid = source.get_uid()
-        dest = archive_folder(source, account, store)
-        if dest is None:
+        todo = decided.get(account_uid)
+        if not todo:
             continue
         inbox = store.get_inbox_folder_sync(None)
         inbox.refresh_info_sync(None)
         present = set(inbox.search_sync("(match-all #t)", None)[1])
-        uids = [u for u in due[account_uid] if u in present]
-        if uids:
-            inbox.transfer_messages_to_sync(uids, dest, True, None)
-            inbox.synchronize_sync(True, None)
-        print(f"{account_uid}: archived {len(uids)} to {dest.get_full_name()}")
-        gone.update((account_uid, u) for u in due[account_uid])
+        due = [u for u, day in todo.items() if day < today]
+        gone = [u for u in due if u not in present]
+        due = [u for u in due if u in present and inbox.get_message_flags(u) & Camel.MessageFlags.SEEN]
+        if due:
+            dest = archive_folder(source, account, store)
+            if dest is None:
+                due = []
+            else:
+                inbox.transfer_messages_to_sync(due, dest, True, None)
+                inbox.synchronize_sync(True, None)
+                print(f"{account_uid}: archived {len(due)} to {dest.get_full_name()}")
+        archived.update((account_uid, u) for u in due + gone)
     with locked():
         lines = read_lines()
         for i, line in enumerate(lines):
             p = parse(line)
-            if p and p[0] == "y" and (p[2], p[3]) in gone:
+            if p and p[0] == "y" and (p[2], p[3]) in archived:
                 lines[i] = "a" + line[1:]
         write_lines(lines)
 
