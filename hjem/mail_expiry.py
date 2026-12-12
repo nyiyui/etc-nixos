@@ -95,10 +95,19 @@ class Session(Camel.Session):
 
 
 failures = []
+modules = []
 
 
 def accounts(only=None):
     os.makedirs(DATA, exist_ok=True)
+    modules.append(
+        EDataServer.Module.load_file(
+            os.path.join(
+                os.environ["EDS_EXTRA_PREFIXES"],
+                "lib/evolution-data-server/registry-modules/module-microsoft365-backend.so",
+            )
+        )
+    )
     Camel.init(os.path.join(DATA, "camel"), False)
     Camel.provider_init()
     EDataServer.SourceCamel.register_types()
@@ -110,7 +119,11 @@ def accounts(only=None):
         backend = account.get_backend_name()
         if uid in ("local", "vfolder") or backend in (None, "none") or (only is not None and uid not in only):
             continue
-        store = session.add_service(uid, backend, Camel.ProviderType.STORE)
+        try:
+            store = session.add_service(uid, backend, Camel.ProviderType.STORE)
+        except GLib.Error as e:
+            print(f"{uid} ({source.get_display_name()}): skipping, {e.message}", file=sys.stderr)
+            continue
         extension = source.get_extension(EDataServer.SourceCamel.get_extension_name(backend))
         store.set_settings(extension.get_settings())
         try:
@@ -179,7 +192,8 @@ def propose(pipe, msg):
     history.append({"role": "user", "content": message_text(msg)})
     raw = str(pipe.generate(history, gen))
     answer = raw.rpartition("</think>")[2]
-    print(f"model said {answer.strip()!r}", file=sys.stderr)
+    subject = re.sub(r"\s+", " ", str(msg["Subject"] or "")).strip()
+    print(f"{subject!r} sent {sent}: model said {answer.strip()!r}", file=sys.stderr)
     match = re.search(r"\d{4}-\d{2}-\d{2}", answer)
     try:
         return date.fromisoformat(match[0]) if match else None
@@ -196,7 +210,7 @@ def classify():
         account_uid = source.get_uid()
         inbox = store.get_inbox_folder_sync(None)
         inbox.refresh_info_sync(None)
-        _, all_uids = inbox.search_sync("(match-all)", None)
+        _, all_uids = inbox.search_sync("(match-all #t)", None)
         uids = [u for u in all_uids if (account_uid, u) not in seen]
         print(f"{account_uid}: {len(uids)} of {len(all_uids)} inbox messages are new", file=sys.stderr)
         uids.sort(key=lambda u: inbox.get_message_info(u).get_date_received(), reverse=True)
@@ -240,7 +254,7 @@ def archive():
             continue
         inbox = store.get_inbox_folder_sync(None)
         inbox.refresh_info_sync(None)
-        present = set(inbox.search_sync("(match-all)", None)[1])
+        present = set(inbox.search_sync("(match-all #t)", None)[1])
         uids = [u for u in due[account_uid] if u in present]
         if uids:
             inbox.transfer_messages_to_sync(uids, dest, True, None)
@@ -262,7 +276,7 @@ def check():
         try:
             inbox = store.get_inbox_folder_sync(None)
             inbox.refresh_info_sync(None)
-            count = len(inbox.search_sync("(match-all)", None)[1])
+            count = len(inbox.search_sync("(match-all #t)", None)[1])
             print(f"{name}: logged in, {count} inbox messages")
             dest = archive_folder(source, account, store)
             if dest is None:
