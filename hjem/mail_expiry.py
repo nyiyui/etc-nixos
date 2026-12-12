@@ -24,10 +24,12 @@ DATA = os.path.join(os.environ["XDG_DATA_HOME"], "mail-expiry")
 CACHE = os.path.join(os.environ["XDG_CACHE_HOME"], "mail-expiry")
 DATES = os.path.join(DATA, "dates.txt")
 PREVIEW = 600
+LABEL = "archive-after/"
 
 HELP = """# STATUS DATE ACCOUNT UID [PREVIEW]  (PREVIEW is base64: From, Subject, start of the body)
 # ? = proposed, decide with mail-expiry-pick.fish
 # y = archive once DATE has passed and the message is read, n = never archive, a = archived
+# mail-expiry-archive also tags y/n messages archive-after/DATE or archive-after/never on the server (display only).
 """
 
 
@@ -141,6 +143,25 @@ def accounts():
             continue
         yield source, account, store
         store.disconnect_sync(True, None)
+
+
+def open_inbox(store):
+    name = store.get_inbox_folder_sync(None).get_full_name()
+    return store.get_folder_sync(name, Camel.StoreGetFolderFlags(0), None)
+
+
+def label(inbox, marks):
+    for uid, mark in marks.items():
+        info = inbox.get_message_info(uid)
+        if info is None:
+            continue
+        flags = info.dup_user_flags()
+        old = [flags.get(i) for i in range(flags.get_length())] if flags else []
+        for name in old:
+            if name.startswith(LABEL) and name != mark:
+                info.set_user_flag(name, False)
+        info.set_user_flag(mark, True)
+    inbox.synchronize_sync(False, None)
 
 
 def archive_folder(source, account, store):
@@ -267,18 +288,22 @@ def archive():
     with locked():
         decided = {}
         for p in map(parse, read_lines()):
-            if p and p[0] == "y":
-                decided.setdefault(p[2], {})[p[3]] = date.fromisoformat(p[1])
+            if p and p[0] in ("y", "n"):
+                decided.setdefault(p[2], {})[p[3]] = date.fromisoformat(p[1]) if p[0] == "y" else None
     archived = set()
     for source, account, store in accounts():
         account_uid = source.get_uid()
         todo = decided.get(account_uid)
         if not todo:
             continue
-        inbox = store.get_inbox_folder_sync(None)
+        inbox = open_inbox(store)
         inbox.refresh_info_sync(None)
         present = set(inbox.search_sync("(match-all #t)", None)[1])
-        due = [u for u, day in todo.items() if day < today]
+        try:
+            label(inbox, {u: LABEL + (str(day) if day else "never") for u, day in todo.items() if u in present})
+        except GLib.Error as e:
+            print(f"{account_uid}: cannot label: {e.message}", file=sys.stderr)
+        due = [u for u, day in todo.items() if day and day < today]
         gone = [u for u in due if u not in present]
         due = [u for u in due if u in present and inbox.get_message_flags(u) & Camel.MessageFlags.SEEN]
         if due:
