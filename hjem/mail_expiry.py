@@ -126,7 +126,11 @@ def accounts():
             print(f"{uid} ({source.get_display_name()}): skipping, {e.message}", file=sys.stderr)
             continue
         extension = source.get_extension(EDataServer.SourceCamel.get_extension_name(backend))
-        store.set_settings(extension.get_settings())
+        settings = extension.get_settings()
+        collection = registry.find_extension(source, EDataServer.SOURCE_EXTENSION_COLLECTION)
+        if isinstance(settings, Camel.NetworkSettings) and not settings.get_user() and collection:
+            settings.set_user(collection.get_extension(EDataServer.SOURCE_EXTENSION_AUTHENTICATION).get_user())
+        store.set_settings(settings)
         try:
             if isinstance(store, Camel.OfflineStore):
                 store.set_online_sync(True, None)
@@ -252,7 +256,9 @@ def classify():
             line = " ".join(fields)
             print(line)
             with locked():
-                write_lines(read_lines() + [line])
+                lines = read_lines()
+                if (account_uid, uid) not in {(p[2], p[3]) for p in map(parse, lines) if p}:
+                    write_lines(lines + [line])
             done += 1
 
 

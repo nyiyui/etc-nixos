@@ -120,7 +120,10 @@ in
 {
   _module.args.evolutionSandbox = sandboxed.config.env;
 
-  environment.systemPackages = [ (lib.hiPrio sandboxed.config.env) ];
+  environment.systemPackages = [
+    (lib.hiPrio sandboxed.config.env)
+  ]
+  ++ lib.optional mailExpiry (pkgs.writers.writeFishBin "mail-expiry-pick" ../../ceka/mail-expiry-pick.fish);
 
   systemd.user = lib.mkIf mailExpiry {
     services.mail-expiry-classify = {
