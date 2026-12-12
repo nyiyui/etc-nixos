@@ -97,8 +97,6 @@ let
           "org.freedesktop.NetworkManager" = "talk";
         };
 
-        dbus.args = [ "--log" ];
-
         pasta.enable = true;
 
         fonts.fonts = config.fonts.packages; # https://github.com/nixpak/nixpak/issues/196
