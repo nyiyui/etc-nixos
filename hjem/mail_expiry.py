@@ -137,6 +137,7 @@ def accounts():
             if isinstance(store, Camel.OfflineStore):
                 store.set_online_sync(True, None)
             store.connect_sync(None)
+            store.get_folder_info_sync(None, Camel.StoreGetFolderInfoFlags.RECURSIVE | Camel.StoreGetFolderInfoFlags.REFRESH, None)
         except GLib.Error as e:
             print(f"{uid} ({source.get_display_name()}): cannot connect: {e.message}", file=sys.stderr)
             failures.append(uid)
@@ -169,7 +170,6 @@ def archive_folder(source, account, store):
     if not match or unquote(match[1]) != source.get_uid():
         print(f"{source.get_uid()}: no archive folder on this account", file=sys.stderr)
         return None
-    store.get_folder_info_sync(None, Camel.StoreGetFolderInfoFlags.RECURSIVE | Camel.StoreGetFolderInfoFlags.REFRESH, None)
     return store.get_folder_sync(unquote(match[2]), Camel.StoreGetFolderFlags(0), None)
 
 
