@@ -14,6 +14,7 @@
     ./mosh.nix
     ./quaderno-sync.nix
     ./caldav-canvas-gradescope.nix
+    ./evolution-canvas-gradescope.nix
     ./backup-caldav
     ./backup-persist-push
     ./power-logger

@@ -178,6 +178,13 @@
   users.users.kiyurica.extraGroups = [ "kvm" ];
 
   assr.power-logger.enable = true;
+
+  kiyurica.evolution-canvas-gradescope = {
+    enable = true;
+    gradescopeSemester = "Fall";
+    credFile = ./evolution-canvas-gradescope-env.cred;
+  };
+
   assr.ssh-agent = {
     enable = true;
     keyDir = "/home/kiyurica/.var/ssh";
