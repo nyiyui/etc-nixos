@@ -19,6 +19,40 @@ let
     ];
   };
 
+  mailExpiry = config.hardware.cpu.intel.npu.enable;
+
+  typelibs = lib.makeSearchPath "lib/girepository-1.0" [
+    pkgs.evolution-data-server
+    pkgs.glib.out
+    pkgs.gobject-introspection
+    pkgs.json-glib
+    pkgs.libical
+    pkgs.libsoup_3
+  ];
+
+  mailExpiryJob =
+    pkgs.runCommand "mail-expiry"
+      {
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+      }
+      ''
+        makeWrapper ${
+          pkgs.python3.withPackages (p: [
+            p.openvino-genai
+            p.pygobject3
+          ])
+        }/bin/python3 $out/libexec/mail-expiry \
+          --add-flags ${../../hjem/mail_expiry.py} \
+          --set EDS_EXTRA_PREFIXES ${pkgs.evolution-ews} \
+          --prefix GIO_EXTRA_MODULES : ${pkgs.glib-networking}/lib/gio/modules \
+          --set GI_TYPELIB_PATH ${typelibs}
+        makeWrapper ${pkgs.python3.withPackages (p: [ p.pygobject3 ])}/bin/python3 $out/bin/mail-expiry-check \
+          --add-flags "${../../hjem/mail_expiry.py} check" \
+          --set EDS_EXTRA_PREFIXES ${pkgs.evolution-ews} \
+          --prefix GIO_EXTRA_MODULES : ${pkgs.glib-networking}/lib/gio/modules \
+          --set GI_TYPELIB_PATH ${typelibs}
+      '';
+
   factories = [
     "/libexec/evolution-source-registry"
     "/libexec/evolution-calendar-factory"
@@ -36,9 +70,24 @@ let
           ../modules/gui-base.nix
           ../modules/network.nix
         ];
-        app.package = evolution;
+        app.package =
+          if mailExpiry then
+            pkgs.symlinkJoin {
+              inherit (evolution) name;
+              paths = [
+                evolution
+                mailExpiryJob
+              ];
+            }
+          else
+            evolution;
         app.binPath = "bin/evolution";
-        app.extraEntrypoints = factories;
+        app.extraEntrypoints =
+          factories
+          ++ lib.optionals mailExpiry [
+            "/libexec/mail-expiry"
+            "/bin/mail-expiry-check"
+          ];
 
         dbus.policies = {
           "org.gnome.evolution.dataserver.Sources5" = "own";
@@ -56,8 +105,14 @@ let
 
         bubblewrap = {
           dieWithParent = true;
-          bind.dev = [ "/dev/shm" ];
-          bind.ro = [ "/etc/dconf" ];
+          bind.dev = [ "/dev/shm" ] ++ lib.optional mailExpiry "/dev/accel";
+          bind.ro = [
+            "/etc/dconf"
+          ]
+          ++ lib.optionals mailExpiry [
+            "/sys/class/accel"
+            (sloth.concat' sloth.homeDir "/.var/models")
+          ];
         };
       };
   };
@@ -66,4 +121,26 @@ in
   _module.args.evolutionSandbox = sandboxed.config.env;
 
   environment.systemPackages = [ (lib.hiPrio sandboxed.config.env) ];
+
+  systemd.user = lib.mkIf mailExpiry {
+    services.mail-expiry-classify = {
+      unitConfig.ConditionACPower = true;
+      serviceConfig.Type = "oneshot";
+      serviceConfig.ExecStart = "${sandboxed.config.env}/libexec/mail-expiry classify";
+    };
+    timers.mail-expiry-classify = {
+      wantedBy = [ "timers.target" ];
+      timerConfig.OnCalendar = "hourly";
+      timerConfig.Persistent = true;
+    };
+    services.mail-expiry-archive = {
+      serviceConfig.Type = "oneshot";
+      serviceConfig.ExecStart = "${sandboxed.config.env}/libexec/mail-expiry archive";
+    };
+    timers.mail-expiry-archive = {
+      wantedBy = [ "timers.target" ];
+      timerConfig.OnCalendar = "daily";
+      timerConfig.Persistent = true;
+    };
+  };
 }

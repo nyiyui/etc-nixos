@@ -160,7 +160,20 @@
     yubikey-manager
     yubikey-personalization
     chromium
+    (python3.withPackages (p: [
+      p.openvino-genai
+      p.huggingface-hub
+    ]))
+    (writers.writePython3Bin "beancount-classify" {
+      libraries = p: [
+        p.openvino-genai
+        p.beancount
+      ];
+      doCheck = false;
+    } ./beancount-classify.py)
   ];
+
+  hardware.cpu.intel.npu.enable = true;
 
   users.users.kiyurica.extraGroups = [ "kvm" ];
 
