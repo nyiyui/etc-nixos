@@ -9,6 +9,46 @@
   ...
 }:
 
+let
+  whisperModel = "whisper-large-v3-turbo-int8-ov";
+  sherpaModel = "sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11";
+
+  dictate = pkgs.writers.writePython3Bin "dictate" {
+    libraries = p: [
+      p.openvino-genai
+      p.numpy
+    ];
+    makeWrapperArgs = [
+      "--prefix"
+      "PATH"
+      ":"
+      (lib.makeBinPath [
+        pkgs.pipewire
+        pkgs.libnotify
+        pkgs.wl-clipboard
+      ])
+    ];
+    doCheck = false;
+  } ./dictate.py;
+
+  dictate-stream = pkgs.writers.writePython3Bin "dictate-stream" {
+    libraries = p: [
+      p.sherpa-onnx
+      p.numpy
+    ];
+    makeWrapperArgs = [
+      "--prefix"
+      "PATH"
+      ":"
+      (lib.makeBinPath [
+        pkgs.pipewire
+        pkgs.wl-clipboard
+      ])
+    ];
+    doCheck = false;
+  } ./dictate-stream.py;
+
+in
 {
   imports = [
     specialArgs.disko.nixosModules.disko
@@ -171,7 +211,53 @@
       ];
       doCheck = false;
     } ./beancount-classify.py)
+    dictate
+    dictate-stream
   ];
+
+  systemd.user.services.dictate-model-whisper = {
+    description = "Download the Whisper model for dictate";
+    wantedBy = [ "default.target" ];
+    unitConfig.ConditionPathExists = "!%h/.var/models/${whisperModel}";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStartPre = "${pkgs.networkmanager}/bin/nm-online -q -t 3600";
+      ExecStart = [
+        "${pkgs.python3Packages.huggingface-hub}/bin/hf download OpenVINO/${whisperModel} --local-dir %h/.var/models/.${whisperModel}.part"
+        "${pkgs.coreutils}/bin/mv -T %h/.var/models/.${whisperModel}.part %h/.var/models/${whisperModel}"
+      ];
+      Restart = "on-failure";
+      RestartSec = "1min";
+    };
+  };
+
+  systemd.user.services.dictate-model-sherpa = {
+    description = "Download the streaming ASR model for dictate-stream";
+    wantedBy = [ "default.target" ];
+    path = [ pkgs.bzip2 ];
+    unitConfig.ConditionPathExists = "!%h/.var/models/${sherpaModel}";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStartPre = "${pkgs.networkmanager}/bin/nm-online -q -t 3600";
+      ExecStart = [
+        "${pkgs.coreutils}/bin/mkdir -p %h/.var/models/.${sherpaModel}.part"
+        "${pkgs.curl}/bin/curl -fL --retry 5 -C - -o %h/.var/models/.${sherpaModel}.part/${sherpaModel}.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/${sherpaModel}.tar.bz2"
+        "${pkgs.gnutar}/bin/tar -xjf %h/.var/models/.${sherpaModel}.part/${sherpaModel}.tar.bz2 -C %h/.var/models/.${sherpaModel}.part"
+        "${pkgs.coreutils}/bin/mv -T %h/.var/models/.${sherpaModel}.part/${sherpaModel} %h/.var/models/${sherpaModel}"
+        "${pkgs.coreutils}/bin/rm -r %h/.var/models/.${sherpaModel}.part"
+      ];
+      Restart = "on-failure";
+      RestartSec = "1min";
+    };
+  };
+
+  hjem.users.kiyurica.rum.desktops.niri.config = ''
+    include "${pkgs.writeText "dictate.kdl" ''
+      binds {
+          Mod+V { spawn-sh "systemctl --user kill -s INT dictate || systemd-run --user --collect --unit=dictate ${dictate}/bin/dictate"; }
+      }
+    ''}"
+  '';
 
   hardware.cpu.intel.npu.enable = true;
 
