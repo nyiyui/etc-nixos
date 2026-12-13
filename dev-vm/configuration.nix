@@ -287,12 +287,15 @@ in
   programs.fish.loginShellInit = ''
     if test -f /vm-meta/workspace-path
       set -l _ws (cat /vm-meta/workspace-path)
-      if test -d $_ws
+      if set -q DEVVM_CWD; and string match -q -- "$_ws/*" $DEVVM_CWD; and test -d $DEVVM_CWD
+        cd $DEVVM_CWD
+      else if test -d $_ws
         cd $_ws
       else
         echo "warning: workspace '$_ws' not mounted yet" >&2
       end
     end
+    set -e DEVVM_CWD
     # Poweroff the VM when the console session ends. SSH sessions are excluded
     # so that attaching extra shells does not trigger an early shutdown.
     if not set -q SSH_TTY
@@ -403,6 +406,7 @@ in
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
+      AcceptEnv = [ "DEVVM_CWD" ];
       X11Forwarding = true;
       XAuthLocation = "/var/home/kiyurica/.nix-profile/bin/xauth";
     };

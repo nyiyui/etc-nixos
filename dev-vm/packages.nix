@@ -47,6 +47,7 @@ rec {
 
       WORKSPACE=''${WORKSPACE:-$PWD}
       WORKSPACE=$(realpath "$WORKSPACE")
+      ENTER_DIR="$WORKSPACE"
 
       # Walk up from the workspace to the nearest ancestor that already has a VM
       # (running or not), so entering a subdirectory reuses the project's VM.
@@ -72,6 +73,7 @@ rec {
       VM_DIR="/var/lib/dev-vm/$_HASH"
       ESCAPED=$(systemd-escape --path "$WORKSPACE")
       SERVICE="dev-vm@''${ESCAPED}.service"
+      SSH_EXTRA_OPTS=(-o "SetEnv=DEVVM_CWD=\"$ENTER_DIR\"" "''${SSH_EXTRA_OPTS[@]}")
 
       ssh_connect() {
         local IP="$1"
