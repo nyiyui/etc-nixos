@@ -38,5 +38,5 @@ text = pipe.generate(audio.tolist(), streamer=lambda t: print(t, end="", file=sy
 print(file=sys.stderr)
 log("transcription ended")
 print(text)
-subprocess.run(["systemd-run", "--user", "--collect", "--quiet", "wl-copy", "--", text])
+subprocess.run(["systemd-run", "--user", "--collect", "--quiet", "wl-copy", "--foreground", "--", text])
 subprocess.run(["notify-send", "-r", nid, "-a", "dictate", "-t", "5000", "Copied", text])
