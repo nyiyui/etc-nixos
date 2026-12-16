@@ -55,4 +55,11 @@ let
 in
 {
   environment.systemPackages = [ sandboxed.config.env ];
+
+  xdg.mime.defaultApplications = {
+    "x-scheme-handler/http" = "firefox.desktop";
+    "x-scheme-handler/https" = "firefox.desktop";
+    "text/html" = "firefox.desktop";
+    "application/xhtml+xml" = "firefox.desktop";
+  };
 }
