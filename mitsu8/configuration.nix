@@ -3,6 +3,8 @@
   config,
   nixos-hardware,
   nixpkgs-unstable,
+  lib,
+  pkgs,
   ...
 }:
 
@@ -48,6 +50,45 @@
     "net.ipv4.ip_forward" = 1;
     "net.ipv6.conf.all.forwarding" = 1;
   };
+
+  services.desktopManager.gnome.enable = true;
+  services.desktopManager.plasma6.enable = true;
+  programs.ssh.enableAskPassword = lib.mkForce false;
+  environment.gnome.excludePackages = with pkgs; [
+    epiphany
+    baobab
+    gnome-contacts
+    gnome-clocks
+    gnome-weather
+    gnome-maps
+    gnome-characters
+    gnome-font-viewer
+    gnome-logs
+    gnome-system-monitor
+    gnome-connections
+    decibels
+    showtime
+    gnome-music
+    simple-scan
+  ];
+  environment.plasma6.excludePackages = with pkgs.kdePackages; [
+    discover
+    plasma-browser-integration
+    elisa
+    krdp
+  ];
+  programs.kde-pim.enable = false;
+  programs.evolution.enable = true;
+  environment.systemPackages = [ pkgs.chromium ];
+
+  kiyurica.greeter.gtkgreet = {
+    enable = true;
+    compositor = [ ];
+  };
+  environment.etc."greetd/environments".text = lib.mkForce ''
+    env XDG_SESSION_TYPE=wayland /run/current-system/sw/bin/gnome-session
+    /run/current-system/sw/bin/startplasma-wayland
+  '';
 
   # mitsu8 is not particularly powerful
   nix = {
