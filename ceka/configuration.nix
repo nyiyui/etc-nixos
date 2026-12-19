@@ -74,7 +74,6 @@ in
     ../nixpak/packages/org.signal.Signal.nix
     ../nixpak/packages/evolution-next-event.nix
     ../gatech-vpn.nix
-    ../eduroam.nix
     ../evolution.nix
   ];
 
@@ -306,5 +305,9 @@ in
 
   services.syncthing.settings.folders."geofront".path = lib.mkForce "/home/kiyurica/GF-01";
 
-  assr.eduroam.enable = true;
+  assr.eduroam = {
+    enable = true;
+    client-cert-cred = ../secrets/eduroam-client-cert-ceka.cred;
+    private-key-password-cred = ../secrets/eduroam-private-key-password-ceka.cred;
+  };
 }

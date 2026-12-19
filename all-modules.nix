@@ -9,8 +9,7 @@
     ./autoUpgrade-git.nix
     ./laptop.nix
     assr.nixosModules.displaylink
-    # by path, not assr.nixosModules.eduroam, so ./eduroam.nix can disabledModules it
-    "${assr}/eduroam"
+    assr.nixosModules.eduroam
     ./mosh.nix
     ./quaderno-sync.nix
     ./caldav-canvas-gradescope.nix
