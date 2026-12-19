@@ -39,7 +39,7 @@ in
   config = lib.mkIf cfg.enable {
     services.avahi = {
       enable = true;
-      publish.enable = true;
+      settings.publish.disable-publishing = false;
       extraServiceFiles.nmea-static = ''
         <?xml version="1.0" standalone='no'?>
         <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
