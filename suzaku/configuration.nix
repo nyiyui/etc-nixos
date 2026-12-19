@@ -94,15 +94,6 @@
   };
   # TODO: add moonlight-qt package
 
-  hjem.users.kiyurica.kiyurica.icsUrlPath = config.age.secrets.icsUrlPath.path;
-
-  age.secrets.icsUrlPath = {
-    file = ../secrets/ics-url-path.txt.age;
-    owner = "kiyurica";
-    group = "kiyurica";
-    mode = "400";
-  };
-
   age.identityPaths = [ "/persist/etc/ssh/ssh_host_ed25519_key" ];
 
   services.automatic-timezoned.enable = true;

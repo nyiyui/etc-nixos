@@ -64,21 +64,13 @@ in
     ];
     description = "show service status in waybar";
   };
-  options.kiyurica.icsUrlPath =
-    with lib;
-    with types;
-    mkOption {
-      type = nullOr str;
-      default = null;
-      description = "waybar: path to ICS URL for the next event module";
-    };
   options.kiyurica.nextEventCommand =
     with lib;
     with types;
     mkOption {
       type = nullOr str;
       default = null;
-      description = "waybar: command emitting next event JSON, overriding icsUrlPath";
+      description = "waybar: command emitting next event JSON";
     };
   options.kiyurica.waybarPosition =
     with lib;
@@ -127,21 +119,7 @@ in
         let
           isVertical = cfg.waybarPosition == "left" || cfg.waybarPosition == "right";
           rotationAngle = if isVertical then 270 else 0;
-          nextEventCommand =
-            if cfg.nextEventCommand != null then
-              cfg.nextEventCommand
-            else if cfg.icsUrlPath != null then
-              "${
-                pkgs.python3.withPackages (
-                  ps: with ps; [
-                    requests
-                    icalendar
-                    recurring-ical-events
-                  ]
-                )
-              }/bin/python ${./ics_next_event.py} '${cfg.icsUrlPath}'"
-            else
-              null;
+          nextEventCommand = cfg.nextEventCommand;
           genServiceStatus =
             {
               serviceName,
