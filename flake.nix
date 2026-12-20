@@ -64,7 +64,6 @@
         };
         modules = [
           ./mitsu8/configuration.nix
-          agenix.nixosModules.default
           {
             nixpkgs.overlays = [
               (final: prev: {

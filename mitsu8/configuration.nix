@@ -13,7 +13,6 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ../base.nix
-    ../agenix-modules.nix
     ../i18n.nix # japanese input / language settings
     ./motioneye.nix
     ./dante.nix
@@ -44,7 +43,7 @@
 
   services.resolved.enable = true;
 
-  kiyurica.tailscale.enable = true;
+  assr.tailscale.enable = true;
   services.tailscale.extraSetFlags = [ "--advertise-exit-node" ];
   boot.kernel.sysctl = {
     "net.ipv4.ip_forward" = 1;
