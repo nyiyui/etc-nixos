@@ -105,8 +105,7 @@
   services.syncthing.settings.folders."inaba".path = lib.mkForce "/inaba";
   services.syncthing.settings.folders."geofront".path = lib.mkForce "/GF-01";
 
-  kiyurica.tailscale.enable = true;
-  kiyurica.tailscale.cert.enable = true;
+  assr.tailscale.enable = true;
 
   programs.singularity.enable = true;
   programs.singularity.package = pkgs.apptainer;
