@@ -52,7 +52,7 @@ in
   xdg.config.files."foot/foot.ini".text = ''
     [main]
     shell=fish
-    font=JetBrainsMono:size=12,hack:size=12,NotoColorEmoji:size=12
+    font=JetBrainsMono:size=10,NotoColorEmoji:size=10
 
     [colors-dark]
     alpha=0.5
