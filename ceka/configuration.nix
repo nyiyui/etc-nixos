@@ -300,6 +300,33 @@ in
   hjem.users.kiyurica.xdg.config.files."yt-dlp/config".text =
     "--cookies-from-browser firefox:~/.var/nixpak-app/org.mozilla.firefox/config/mozilla/firefox";
 
+  hjem.users.kiyurica.xdg.config.files."fontconfig/fonts.conf".text = ''
+    <?xml version="1.0"?>
+    <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+    <fontconfig>
+      <selectfont>
+        <rejectfont>
+          <pattern><patelt name="family"><string>Noto Sans CJK KR</string></patelt></pattern>
+          <pattern><patelt name="family"><string>Noto Sans CJK SC</string></patelt></pattern>
+          <pattern><patelt name="family"><string>Noto Sans CJK TC</string></patelt></pattern>
+          <pattern><patelt name="family"><string>Noto Sans CJK HK</string></patelt></pattern>
+          <pattern><patelt name="family"><string>Noto Serif CJK KR</string></patelt></pattern>
+          <pattern><patelt name="family"><string>Noto Serif CJK SC</string></patelt></pattern>
+          <pattern><patelt name="family"><string>Noto Serif CJK TC</string></patelt></pattern>
+          <pattern><patelt name="family"><string>Noto Serif CJK HK</string></patelt></pattern>
+          <pattern><patelt name="family"><string>Noto Sans Mono CJK KR</string></patelt></pattern>
+          <pattern><patelt name="family"><string>Noto Sans Mono CJK SC</string></patelt></pattern>
+          <pattern><patelt name="family"><string>Noto Sans Mono CJK TC</string></patelt></pattern>
+          <pattern><patelt name="family"><string>Noto Sans Mono CJK HK</string></patelt></pattern>
+        </rejectfont>
+      </selectfont>
+      <alias binding="same">
+        <family>sans-serif</family>
+        <prefer><family>Atkinson Hyperlegible Next</family></prefer>
+      </alias>
+    </fontconfig>
+  '';
+
   systemd.services."hjem-activate@".environment.RUST_BACKTRACE = "1";
   hjem.linkerOptions = [ "--verbose" ];
 

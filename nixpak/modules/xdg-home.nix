@@ -1,6 +1,11 @@
 { config, sloth, ... }:
 let
-  inherit (sloth) concat' mkdir homeDir;
+  inherit (sloth)
+    concat'
+    mkdir
+    homeDir
+    xdgConfigHome
+    ;
   appDir = concat' homeDir "/.var/nixpak-app/${config.flatpak.appId}";
 in
 {
@@ -12,5 +17,11 @@ in
       XDG_STATE_HOME = mkdir (concat' appDir "/.local/state");
     };
     bind.rw = [ appDir ];
+    bind.ro = [
+      [
+        (concat' xdgConfigHome "/fontconfig")
+        (concat' appDir "/config/fontconfig")
+      ]
+    ];
   };
 }
