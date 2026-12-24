@@ -79,11 +79,14 @@ in
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  # temporary workaround - need to fix properly later (!)
-  image.repart.mkfsOptions.erofs = [
-    "-b"
-    "4096"
-  ];
+  systemd.package = pkgs.systemd.overrideAttrs (old: {
+    patches = old.patches ++ [
+      (pkgs.fetchpatch {
+        url = "https://github.com/systemd/systemd/commit/4e7999e377c192f5cbd5e86b4f04f8bac4c24c8f.patch";
+        hash = "sha256-Jw5ApJtReUrEdNVknihH6yx1J3S9DVx0pZ7jGH0Zark=";
+      })
+    ];
+  });
 
   # Ce_ka has no persistent system-level disk. Consequently:
   # - /var is stored in a LUKS partition with the key held by the TPM without a PIN
