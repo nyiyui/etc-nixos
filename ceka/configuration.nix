@@ -82,7 +82,7 @@ in
   systemd.package = pkgs.systemd.overrideAttrs (old: {
     patches = old.patches ++ [
       (pkgs.fetchpatch {
-        url = "https://github.com/systemd/systemd/commit/4e7999e377c192f5cbd5e86b4f04f8bac4c24c8f.patch";
+        url = "https://github.com/systemd/systemd/commit/9103e2c887237aa2b87e35258b4e1ff9564331c9.patch";
         hash = "sha256-Jw5ApJtReUrEdNVknihH6yx1J3S9DVx0pZ7jGH0Zark=";
       })
     ];
