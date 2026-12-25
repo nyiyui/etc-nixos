@@ -11,6 +11,8 @@
       "shopping_list"
       "isal"
       "switchbot_cloud"
+      "bluetooth"
+      "switchbot"
     ];
     config = {
       default_config = { };
@@ -27,4 +29,6 @@
   ];
 
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 8123 ];
+
+  users.users.hass.extraGroups = [ "bluetooth" ];
 }
