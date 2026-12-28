@@ -38,14 +38,8 @@ in
   services.tailscale.permitCertUid = "hass";
 
   systemd.services.hass-tailscale-cert = {
-    after = [
-      "tailscaled.service"
-      "network-online.target"
-    ];
-    wants = [
-      "tailscaled.service"
-      "network-online.target"
-    ];
+    after = [ "tailscale-online.target" ];
+    requires = [ "tailscale-online.target" ];
     before = [ "home-assistant.service" ];
     unitConfig.StartLimitIntervalSec = 0;
     wantedBy = [ "home-assistant.service" ];
