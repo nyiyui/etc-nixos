@@ -15,6 +15,7 @@
     ./motioneye.nix
     ./dante.nix
     ./home-assistant.nix
+    ../home-assistant-tailscale-cert.nix
   ];
 
   users.users.root.initialHashedPassword = "$y$j9T$hIH10tdwuxQdhSkN6D9vb0$dKJd1SITL.iGfrn8soMLLNyQxvoM0o0MIrmuS.6HuA7";
