@@ -39,7 +39,7 @@
           );
         in
         {
-          command = "${pkgs.sway}/bin/sway --unsupported-gpu --config ${swayConfig}";
+          command = "${pkgs.systemd}/bin/systemd-cat -t greeter-sway ${pkgs.sway}/bin/sway -d --unsupported-gpu --config ${swayConfig}";
           user = "greeter";
         };
     };

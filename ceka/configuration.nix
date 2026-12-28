@@ -83,7 +83,7 @@ in
     patches = old.patches ++ [
       (pkgs.fetchpatch {
         url = "https://github.com/systemd/systemd/commit/9103e2c887237aa2b87e35258b4e1ff9564331c9.patch";
-        hash = "sha256-Jw5ApJtReUrEdNVknihH6yx1J3S9DVx0pZ7jGH0Zark=";
+        hash = "sha256-zLaruigeIpU1Z5PsuZhVomxRqyAS3dyuPBgsaDmu7aQ=";
       })
     ];
   });
@@ -103,6 +103,7 @@ in
   boot.loader.timeout = 0; # press space at POST and hold to select boot entry
   boot.kernelParams = [
     "systemd.machine_id=74c0a26c197628be7f2ad4906aeba03a"
+    "quiet"
   ];
 
   users.users.kiyurica = {
@@ -220,6 +221,7 @@ in
     description = "Download the Whisper model for dictate";
     wantedBy = [ "default.target" ];
     unitConfig.ConditionPathExists = "!%h/.var/models/${whisperModel}";
+    unitConfig.ConditionUser = "kiyurica";
     serviceConfig = {
       Type = "oneshot";
       ExecStartPre = "${pkgs.networkmanager}/bin/nm-online -q -t 3600";
@@ -237,6 +239,7 @@ in
     wantedBy = [ "default.target" ];
     path = [ pkgs.bzip2 ];
     unitConfig.ConditionPathExists = "!%h/.var/models/${sherpaModel}";
+    unitConfig.ConditionUser = "kiyurica";
     serviceConfig = {
       Type = "oneshot";
       ExecStartPre = "${pkgs.networkmanager}/bin/nm-online -q -t 3600";

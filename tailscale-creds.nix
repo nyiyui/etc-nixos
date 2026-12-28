@@ -22,6 +22,9 @@ in
     systemd.services.tailscaled = {
       wantedBy = lib.mkForce [ "network-online.target" ];
       before = lib.mkForce [ "network-online.target" ];
+      after = lib.mkForce (
+        lib.optional config.networking.networkmanager.enable "NetworkManager-wait-online.service"
+      );
       # Trade-off: no remote support logs.
       environment.TS_NO_LOGS_NO_SUPPORT = "true";
       serviceConfig = {
