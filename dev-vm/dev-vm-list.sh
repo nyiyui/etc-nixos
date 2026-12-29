@@ -78,11 +78,19 @@ for i in "${!VM_DIRS[@]}"; do
     last_used="never"
   fi
 
+  usb=""
+  usb_file="/run/dev-vm-usb/$(basename "$vm_dir")"
+  if [ -s "$usb_file" ]; then
+    mapfile -t busids < "$usb_file"
+    usb=$(IFS=,; echo "  usb=${busids[*]}")
+  fi
+
   # $vm_dir has fixed length
-  printf '%s%-9s%s  %12s  %-20s  %s  %s\n' \
+  printf '%s%-9s%s  %12s  %-20s  %s  %s%s\n' \
     "$colour" "$status" "$C_RESET" \
     "$(numfmt --to=iec-i --suffix=B "$actual")" \
     "$last_used" \
     "$vm_dir" \
-    "$workspace"
+    "$workspace" \
+    "$usb"
 done
