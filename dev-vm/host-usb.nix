@@ -163,12 +163,29 @@ let
       done
     '';
   };
+  usbBusids = pkgs.writers.writeFish "dev-vm-usb-busids" (builtins.readFile ./usb-busids.fish);
+
+  usbAssigned = pkgs.writers.writeFish "dev-vm-usb-assigned" (builtins.readFile ./usb-assigned.fish);
+
+  assignCompletion = pkgs.writeTextDir "share/fish/vendor_completions.d/dev-vm-assign-usb.fish" ''
+    complete -c dev-vm-assign-usb -f
+    complete -c dev-vm-assign-usb -s w -l workspace -x -a '(__fish_complete_directories)'
+    complete -c dev-vm-assign-usb -a '(${usbBusids})'
+  '';
+
+  unassignCompletion = pkgs.writeTextDir "share/fish/vendor_completions.d/dev-vm-unassign-usb.fish" ''
+    complete -c dev-vm-unassign-usb -f
+    complete -c dev-vm-unassign-usb -s w -l workspace -x -a '(__fish_complete_directories)'
+    complete -c dev-vm-unassign-usb -a '(${usbAssigned})'
+  '';
 in
 {
   environment.systemPackages = [
     usbip
     assignScript
+    assignCompletion
     unassignScript
+    unassignCompletion
     listScript
   ];
 
