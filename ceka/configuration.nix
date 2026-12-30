@@ -48,6 +48,20 @@ let
     doCheck = false;
   } ./dictate-stream.py;
 
+  flick = pkgs.writers.writePython3Bin "flick" {
+    libraries = p: [ p.evdev ];
+    makeWrapperArgs = [
+      "--prefix"
+      "PATH"
+      ":"
+      (lib.makeBinPath [
+        pkgs.fcitx5
+        pkgs.libnotify
+      ])
+    ];
+    doCheck = false;
+  } ./flick.py;
+
 in
 {
   imports = [
@@ -215,6 +229,7 @@ in
     } ./beancount-classify.py)
     dictate
     dictate-stream
+    flick
   ];
 
   systemd.user.services.dictate-model-whisper = {
@@ -265,7 +280,13 @@ in
 
   hardware.cpu.intel.npu.enable = true;
 
-  users.users.kiyurica.extraGroups = [ "kvm" ];
+  users.users.kiyurica.extraGroups = [
+    "kvm"
+    "input"
+    "uinput"
+  ];
+
+  hardware.uinput.enable = true;
 
   assr.power-logger.enable = true;
 
