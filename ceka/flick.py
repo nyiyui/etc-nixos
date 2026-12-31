@@ -1,17 +1,20 @@
-#!/usr/bin/env python3
+#! /nix/store/ra49w2fxwfvfji6ywy2b1yf1ln5fqamx-python3-3.14.10-env/bin/python3.14
+import ctypes
 import signal
 import subprocess
 import sys
 
 import evdev
-from evdev import ecodes as e
+from evdev import ecodes as e, ff
+
+KEY = 300
 
 # tap, left, up, right, down
 GRID = [
     ["あいうえお", "かきくけこ", "さしすせそ", "BS"],
     ["たちつてと", "なにぬねの", "はひふへほ", "SPACE"],
     ["まみむめも", "や（ゆ）よ", "らりるれろ", "ENTER"],
-    ["MOD", "わをんー", "、。？！", "ESC"],
+    ["MOD", "わをんー", "、。？！", "EXIT"],
 ]
 
 ROMAJI = {}
@@ -32,12 +35,14 @@ CYCLES = ["かが", "きぎ", "くぐ", "けげ", "こご", "さざ", "しじ", 
           "あぁ", "いぃ", "うぅゔ", "えぇ", "おぉ", "やゃ", "ゆゅ", "よょ", "わゎ"]
 NEXT = {c[i]: c[(i + 1) % len(c)] for c in CYCLES for i in range(len(c))}
 
-CHARKEY = {c: (getattr(e, "KEY_" + c.upper()), False) for c in "abcdefghijklmnopqrstuvwxyz"}
+TARMAK4 = {"f": "E", "g": "T", "j": "Y", "y": "O", "r": "S", "s": "D", "t": "F", "d": "G",
+           "n": "J", "e": "K", "o": "SEMICOLON", "p": "R", "k": "N"}
+CHARKEY = {c: (getattr(e, "KEY_" + TARMAK4.get(c, c.upper())), False) for c in "abcdefghijklmnopqrstuvwxyz"}
 CHARKEY.update({
     ",": (e.KEY_COMMA, False), ".": (e.KEY_DOT, False), "-": (e.KEY_MINUS, False),
     "?": (e.KEY_SLASH, True), "!": (e.KEY_1, True), "(": (e.KEY_9, True), ")": (e.KEY_0, True),
 })
-SPECIAL = {"BS": e.KEY_BACKSPACE, "SPACE": e.KEY_SPACE, "ENTER": e.KEY_ENTER, "ESC": e.KEY_ESC}
+SPECIAL = {"BS": e.KEY_BACKSPACE, "SPACE": e.KEY_SPACE, "ENTER": e.KEY_ENTER}
 
 
 def find_touchpad():
@@ -87,7 +92,9 @@ class Flick:
 
     def press(self, row, col, d):
         key = GRID[row][col]
-        if key == "MOD":
+        if key == "EXIT":
+            sys.exit(0)
+        elif key == "MOD":
             if self.last in NEXT:
                 self.tap(e.KEY_BACKSPACE)
                 self.line.pop()
@@ -108,20 +115,35 @@ class Flick:
             self.kana(key[d])
 
 
+class Haptic(ctypes.Structure):
+    _fields_ = [("hid_usage", ctypes.c_uint16), ("vendor_id", ctypes.c_uint16), ("vendor_waveform_page", ctypes.c_uint8),
+                ("intensity", ctypes.c_uint16), ("repeat_count", ctypes.c_uint16), ("retrigger_period", ctypes.c_uint16)]
+
+
+def upload_haptic(pad, usage=0x1003, intensity=100):
+    effect = ff.Effect(e.FF_HAPTIC, -1, 0, ff.Trigger(0, 0), ff.Replay(0, 0), ff.EffectType())
+    haptic = Haptic(hid_usage=usage, intensity=intensity)
+    ctypes.memmove(ctypes.addressof(effect.u), ctypes.addressof(haptic), ctypes.sizeof(haptic))
+    return pad.upload_effect(effect)
+
+
 def main():
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     pad = find_touchpad()
     xi, yi = pad.absinfo(e.ABS_X), pad.absinfo(e.ABS_Y)
-    cw, ch = (xi.max - xi.min) / 4, (yi.max - yi.min) / 4
+    x0, y0 = xi.max - xi.min - 4 * KEY - 100, 60 - KEY / 2
+    click = upload_haptic(pad) if e.FF_HAPTIC in pad.capabilities().get(e.EV_FF, []) else None
     keys = [code for code, _ in CHARKEY.values()] + list(SPECIAL.values()) + [e.KEY_LEFTSHIFT, e.KEY_LEFT, e.KEY_RIGHT]
     with evdev.UInput({e.EV_KEY: keys}, name="flick") as ui:
         flick = Flick(ui)
         pad.grab()
         subprocess.run(["fcitx5-remote", "-s", "mozc"])
-        subprocess.run(["notify-send", "-a", "flick", "-t", "2000", "Flick keyboard on"])
+        subprocess.run(["busctl", "--user", "call", "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+                        "org.freedesktop.Notifications", "Notify", "susssasa{sv}i",
+                        "flick", "0", "", "Flick keyboard on", "", "0", "0", "2000"], stdout=subprocess.DEVNULL)
         x = y = 0
         touching = False
-        start = None
+        start = cell = None
         try:
             for ev in pad.read_loop():
                 if ev.type == e.EV_ABS and ev.code == e.ABS_X:
@@ -131,12 +153,17 @@ def main():
                 elif ev.type == e.EV_KEY and ev.code == e.BTN_TOUCH:
                     touching = bool(ev.value)
                 elif ev.type == e.EV_SYN and ev.code == e.SYN_REPORT:
-                    if touching and start is None:
-                        start = (x, y)
-                    elif not touching and start is not None:
-                        col = min(int(start[0] / cw), 3)
-                        row = min(int(start[1] / ch), 3)
-                        flick.press(row, col, direction((x - start[0]) / cw, (y - start[1]) / ch))
+                    if touching:
+                        now = (int((x - x0) // KEY), int((y - y0) // KEY))
+                        if start is None:
+                            start = (x, y)
+                        elif now != cell and click is not None:
+                            pad.write(e.EV_FF, click, 1)
+                        cell = now
+                    elif start is not None:
+                        col, row = int((start[0] - x0) // KEY), int((start[1] - y0) // KEY)
+                        if 0 <= row < 4 and 0 <= col < 4:
+                            flick.press(row, col, direction((x - start[0]) / KEY, (y - start[1]) / KEY))
                         start = None
         finally:
             if flick.line:
