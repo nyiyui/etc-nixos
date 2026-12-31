@@ -301,6 +301,11 @@ in
     keyDir = "/home/kiyurica/.var/ssh";
   };
 
+  programs.ssh.extraConfig = ''
+    Match localuser kiyurica
+      UserKnownHostsFile ~/.var/ssh/known_hosts
+  '';
+
   services.tlp.settings = {
     DISK_DEVICES = "nvme0n1";
     PLATFORM_PROFILE_ON_BAT = "low-power";
