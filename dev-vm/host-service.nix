@@ -179,6 +179,7 @@ in
       ExecStop = "${stopScript}/bin/dev-vm-service-stop %i";
       KillMode = "mixed";
       TimeoutStopSec = "10s";
+      OOMScoreAdjust = 1000;
     };
   };
 }
