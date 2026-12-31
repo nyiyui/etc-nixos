@@ -10,6 +10,7 @@
     ./fwupd.nix
     ./ssh-agent.nix
     ./base.nix
+    ./fonts.nix
   ];
 
   assr.wlsunset.enable = true;
@@ -44,18 +45,6 @@
   # Needed for xdg-document-portal (/run/user/$UID/doc) so sandboxed apps (flatpak/nixpak)
   # can write files picked via the portal.
   programs.fuse.userAllowOther = true;
-
-  fonts.packages = with pkgs; [
-    noto-fonts
-    noto-fonts-cjk-sans
-    noto-fonts-color-emoji
-    liberation_ttf
-    hack-font
-    jetbrains-mono
-    atkinson-hyperlegible-next
-  ];
-
-  fonts.fontconfig.defaultFonts.sansSerif = [ "Atkinson Hyperlegible Next" ];
 
   programs.fish.enable = true;
 

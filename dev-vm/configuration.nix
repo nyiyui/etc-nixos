@@ -50,7 +50,10 @@ let
   '';
 in
 {
-  imports = [ ./helix.nix ];
+  imports = [
+    ./helix.nix
+    ../fonts.nix
+  ];
   microvm = {
     hypervisor = "cloud-hypervisor";
     mem = 16384;
@@ -123,6 +126,8 @@ in
   # zram swap: compressed in-RAM swap; no host disk I/O, low latency.
   # Lets the VM overcommit within its 16 GiB window without touching disk.
   zramSwap.enable = true;
+
+  hardware.graphics.enable = true;
 
   # virtio-blk must be available before filesystems are mounted.
   boot.initrd.availableKernelModules = [ "virtio_blk" ];
@@ -407,8 +412,6 @@ in
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
       AcceptEnv = [ "DEVVM_CWD" ];
-      X11Forwarding = true;
-      XAuthLocation = "/var/home/kiyurica/.nix-profile/bin/xauth";
     };
   };
 
