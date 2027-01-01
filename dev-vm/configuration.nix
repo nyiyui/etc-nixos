@@ -466,6 +466,7 @@ in
     curl
     file
     htop
+    tmux
     waypipe
     eza
 
