@@ -153,4 +153,10 @@ in
   systemd.services.syncthing-init.wantedBy = lib.mkForce [ "userdata.target" ];
 
   systemd.services."dev-vm@".unitConfig.RequiresMountsFor = [ "/var/lib/dev-vm" ];
+
+  # The VM disks are unavailable until userdata is unlocked at first login.
+  systemd.services.dev-vm-cleanup = {
+    wantedBy = lib.mkForce [ "userdata.target" ];
+    unitConfig.RequiresMountsFor = [ "/var/lib/dev-vm" ];
+  };
 }
