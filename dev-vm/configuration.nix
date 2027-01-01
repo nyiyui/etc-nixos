@@ -154,6 +154,36 @@ in
     "C /var/home/kiyurica/.claude/settings.json 0600 kiyurica kiyurica - ${claudeSettings}"
   ];
 
+  # Publish just the directory, atomically and separately for concurrent sessions.
+  environment.etc."dev-vm-notify".source = pkgs.writeShellScript "dev-vm-notify" ''
+    set -eu
+    tmp=$(mktemp /vm-meta/.notify.XXXXXXXX)
+    trap 'rm -f "$tmp"' EXIT
+    ${pkgs.jq}/bin/jq -er '.cwd // empty' > "$tmp" || pwd > "$tmp"
+    mv "$tmp" "/vm-meta/notify-codex.''${tmp##*.}"
+  '';
+
+  # Use system hooks so existing VMs keep their personal Codex settings.
+  environment.etc."codex/hooks.json".text =
+    let
+      notify = [
+        {
+          hooks = [
+            {
+              type = "command";
+              command = "/etc/dev-vm-notify";
+            }
+          ];
+        }
+      ];
+    in
+    builtins.toJSON {
+      hooks = {
+        Stop = notify;
+        PermissionRequest = notify;
+      };
+    };
+
   # /tmp is bind-mounted from the 64 GiB state disk so that nix build
   # sandboxes (which mount /tmp inside their chroot) and all other processes
   # have disk-backed scratch space rather than the in-memory root tmpfs.
