@@ -14,6 +14,7 @@ rec {
     name = "dev-vm-enter";
     runtimeInputs = with pkgs; [
       coreutils
+      fish
       openssh
       systemd
       waypipe
@@ -31,22 +32,33 @@ rec {
         read -ra SSH_EXTRA_OPTS <<< "$DEVVM_SSH_OPTS"
       fi
 
-      seen_dashdash=false
-      for arg in "$@"; do
-        if $seen_dashdash; then
-          SSH_CMD+=("$arg")
-          continue
-        fi
-        case "$arg" in
+      # dev-vm-enter [options] [workspace] [command [args...]]
+      while (( $# )); do
+        case "$1" in
           --waypipe) WAYPIPE=true ;;
           --no-recursive-existing) RECURSIVE_EXISTING=false ;;
-          --) seen_dashdash=true ;;
-          *) WORKSPACE="$arg" ;;
+          --) shift; SSH_CMD=("$@"); break ;;
+          *)
+            if [[ -z "$WORKSPACE" && -d "$1" ]]; then
+              WORKSPACE="$1"
+            else
+              # SSH joins arguments into shell source. Quote for the guest's
+              # Fish and cd explicitly since commands skip loginShellInit.
+              # shellcheck disable=SC2016 # Fish expands $argv.
+              remote_cmd=$(fish -N -c 'printf "%s " (string escape -- $argv)' -- "$@")
+              SSH_CMD=("cd -- \"\$DEVVM_CWD\"; and $remote_cmd")
+              if [[ -t 0 ]]; then
+                SSH_EXTRA_OPTS+=(-t)
+              fi
+              break
+            fi
+            ;;
         esac
+        shift
       done
 
       WORKSPACE=''${WORKSPACE:-$PWD}
-      WORKSPACE=$(realpath "$WORKSPACE")
+      WORKSPACE=$(realpath -- "$WORKSPACE")
       ENTER_DIR="$WORKSPACE"
 
       # Walk up from the workspace to the nearest ancestor that already has a VM
