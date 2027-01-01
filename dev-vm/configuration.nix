@@ -163,6 +163,13 @@ in
     mv "$tmp" "/vm-meta/notify-codex.''${tmp##*.}"
   '';
 
+  environment.etc."codex/config.toml".text = ''
+    approvals_reviewer = "auto_review"
+
+    [tui]
+    status_line = ["run-state", "current-dir", "git-branch", "context-remaining", "weekly-limit"]
+  '';
+
   # Use system hooks so existing VMs keep their personal Codex settings.
   environment.etc."codex/hooks.json".text =
     let
