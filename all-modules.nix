@@ -16,6 +16,7 @@
     ./backup-caldav
     ./backup-persist-push
     ./power-logger
+    ./syncthing-inhibit-shutdown
     ./nmea-static-gps-server
     assr.nixosModules.ocproxy
   ];

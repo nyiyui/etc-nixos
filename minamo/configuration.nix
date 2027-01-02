@@ -85,6 +85,8 @@
 
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
+  assr.syncthing-inhibit-shutdown.enable = true;
+
   services.logind.settings.Login = {
     IdleAction = "poweroff";
     IdleActionSec = "1800";
