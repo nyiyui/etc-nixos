@@ -164,7 +164,8 @@ in
   '';
 
   environment.etc."codex/config.toml".text = ''
-    approvals_reviewer = "auto_review"
+    sandbox_mode = "danger-full-access"
+    approval_policy = "never"
 
     [tui]
     status_line = ["run-state", "current-dir", "git-branch", "context-remaining", "weekly-limit"]
