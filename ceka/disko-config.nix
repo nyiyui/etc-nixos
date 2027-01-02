@@ -54,6 +54,14 @@ in
                       ]
                       ++ userdataMountOptions;
                     };
+                    "/home/kiyurica/desktop" = {
+                      mountpoint = "/home/kiyurica/desktop";
+                      mountOptions = [
+                        "compress=zstd"
+                        "noatime"
+                      ]
+                      ++ userdataMountOptions;
+                    };
                     "/home/kiyurica/GF-01" = {
                       mountpoint = "/home/kiyurica/GF-01";
                       mountOptions = [

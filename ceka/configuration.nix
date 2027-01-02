@@ -339,6 +339,10 @@ in
 
   hjem.users.kiyurica.kiyurica.nextEventCommand = "${nextEventSandbox}/bin/evolution-next-event";
 
+  hjem.users.kiyurica.xdg.config.files."user-dirs.dirs".text = ''
+    XDG_DESKTOP_DIR="$HOME/desktop"
+  '';
+
   # yt-dlp cannot autodetect the Firefox profile here
   hjem.users.kiyurica.xdg.config.files."yt-dlp/config".text =
     "--cookies-from-browser firefox:~/.var/nixpak-app/org.mozilla.firefox/config/mozilla/firefox";

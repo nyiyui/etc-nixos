@@ -33,6 +33,10 @@
 
   # DHCP for VMs. bind-interfaces ensures dnsmasq only listens on vm0
   # and does not conflict with systemd-resolved on other interfaces.
+  systemd.services.dnsmasq = {
+    after = [ "network-addresses-vm0.service" ];
+    requires = [ "network-addresses-vm0.service" ];
+  };
   services.dnsmasq = {
     enable = true;
     settings = {
