@@ -216,10 +216,21 @@ in
     yubikey-manager
     yubikey-personalization
     chromium
-    (python3.withPackages (p: [
-      p.openvino-genai
-      p.huggingface-hub
-    ]))
+    (
+      (python3.withPackages (p: [
+        p.openvino-genai
+        p.huggingface-hub
+      ]))
+      // {
+        # Sphinx resolves CPython's search scorer relative to the working directory.
+        doc = python3.doc.overrideAttrs {
+          preBuildSphinx = "cd Doc";
+          sphinxRoot = ".";
+          # The hook already installs HTML under share/doc/${name}.
+          postInstallSphinx = "";
+        };
+      }
+    )
     (writers.writePython3Bin "beancount-classify" {
       libraries = p: [
         p.openvino-genai
