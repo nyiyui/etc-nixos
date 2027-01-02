@@ -12,15 +12,7 @@ let
   resolveWorkspace = ''
     WORKSPACE=''${WORKSPACE:-$PWD}
     WORKSPACE=$(realpath "$WORKSPACE")
-    CANDIDATE="$WORKSPACE"
-    while :; do
-      if [ -d "/var/lib/dev-vm/$(printf '%s' "$CANDIDATE" | sha256sum | cut -c1-12)" ]; then
-        WORKSPACE="$CANDIDATE"
-        break
-      fi
-      [ "$CANDIDATE" = "/" ] && break
-      CANDIDATE=$(dirname "$CANDIDATE")
-    done
+    ${builtins.readFile ./find-vm.sh}
     HASH=$(printf '%s' "$WORKSPACE" | sha256sum | cut -c1-12)
     VM_DIR="/var/lib/dev-vm/$HASH"
     if [ ! -d "$VM_DIR" ]; then

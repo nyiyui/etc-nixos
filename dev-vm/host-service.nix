@@ -113,6 +113,7 @@ let
     text = ''
       WORKSPACE=$(realpath "$1")
       DESIRED="$2"
+      ${builtins.readFile ./find-vm.sh}
       _HASH=$(printf '%s' "$WORKSPACE" | sha256sum | cut -c1-12)
       RUNDIR="/run/dev-vm-$_HASH"
 
