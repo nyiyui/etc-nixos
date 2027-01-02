@@ -184,6 +184,7 @@ in
             ]
             ++ (map (cfg: "custom/${cfg.key}") cfg.service-status)
             ++ [
+              "custom/inhibitors"
               "battery"
               "clock"
             ];
@@ -248,6 +249,21 @@ in
               paused = "停";
               stopped = "止";
             };
+            rotate = rotationAngle;
+          };
+
+          "custom/inhibitors" = {
+            exec = pkgs.writeShellScript "waybar-inhibitors" ''
+              ${pkgs.systemd}/bin/busctl --json=short call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager ListInhibitors \
+                | ${pkgs.jq}/bin/jq -c '
+                  [.data[0][] | select(.[3] == "block" and (.[0] | split(":") | any(. == "sleep" or . == "shutdown")))]
+                  | select(length > 0)
+                  | {text: "抑\(length)", tooltip: (map("\(.[1]): \(.[2]) (\(.[0]))") | join("\n")), class: "blocked"}
+                '
+            '';
+            return-type = "json";
+            escape = true;
+            interval = 5;
             rotate = rotationAngle;
           };
 
