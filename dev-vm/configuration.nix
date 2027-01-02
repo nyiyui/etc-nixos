@@ -474,6 +474,7 @@ in
     picocom
     usbutils
 
+    antigravity-cli
     claude-code
     github-copilot-cli
     codex
