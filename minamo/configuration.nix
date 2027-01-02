@@ -18,6 +18,7 @@
     ../agenix-modules.nix
     ../syncthing.nix
     ../virt.nix
+    ../dev-vm/host.nix
   ];
 
   boot.initrd.availableKernelModules = [
